@@ -34,6 +34,7 @@ import { MonkeyMail, UserStreak } from "@monkeytype/schemas/users";
 import MonkeyError, { isFirebaseError } from "../../../src/utils/error";
 import * as WeeklyXpLeaderboard from "../../../src/services/weekly-xp-leaderboard";
 import * as ConnectionsDal from "../../../src/dal/connections";
+import * as FtProfilesDal from "../../../src/dal/ft-profiles";
 import { pb } from "../../__testData__/users";
 import Test from "supertest/lib/test";
 
@@ -633,10 +634,12 @@ describe("user controller test", () => {
     );
     const blocklistAddMock = vi.spyOn(BlocklistDal, "add");
     const connectionsDeletebyUidMock = vi.spyOn(ConnectionsDal, "deleteByUid");
+    const ftProfilesDeleteMock = vi.spyOn(FtProfilesDal, "deleteByUid");
     const logsDeleteUserMock = vi.spyOn(LogDal, "deleteUserLogs");
     const georgeUnlinkDiscordMock = vi.spyOn(GeorgeQueue, "unlinkDiscord");
 
     beforeEach(() => {
+      ftProfilesDeleteMock.mockResolvedValue();
       [
         firebaseDeleteUserMock,
         deleteUserMock,

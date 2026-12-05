@@ -2,6 +2,7 @@ import { compare } from "bcrypt";
 import { getApeKey, updateLastUsedOn } from "../dal/ape-keys";
 import MonkeyError from "../utils/error";
 import { verifyIdToken } from "../utils/auth";
+import { isFtAuthEnabled } from "../utils/ft-api";
 import { base64UrlDecode, isDevEnvironment } from "../utils/misc";
 import { NextFunction, Response } from "express";
 import statuses from "../constants/monkey-status-codes";
@@ -170,6 +171,11 @@ async function authenticateWithBearerToken(
       token,
       (options.requireFreshToken ?? false) || (options.noCache ?? false),
     );
+
+    // 42 students only: reject accounts made any other way
+    if (isFtAuthEnabled() && decodedToken["ft42"] !== true) {
+      throw new MonkeyError(401, "Unauthorized", "Sign in with 42 required");
+    }
 
     if (options.requireFreshToken) {
       const now = Date.now();

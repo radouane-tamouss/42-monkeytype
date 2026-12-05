@@ -26,6 +26,7 @@ import {
 } from "firebase/auth";
 import { createErrorMessage } from "../../utils/error";
 import { getFirebaseApp } from "../../integrations/firebase-app";
+import { finishFtLogin } from "../ft-login";
 import { tryCatch } from "@monkeytype/util/trycatch";
 import {
   AuthError,
@@ -79,6 +80,7 @@ export const firebaseAuthProvider: AuthProvider = {
       const rememberMe =
         window.localStorage.getItem("firebasePersistence") === "LOCAL";
       await setPersistence(rememberMe, false);
+      await finishFtLogin(Auth);
 
       onAuthStateChanged(Auth, (user) => {
         onUserChange(user === null ? null : toAuthUser(user));

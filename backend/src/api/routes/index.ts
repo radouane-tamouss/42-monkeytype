@@ -9,6 +9,7 @@ import presets from "./presets";
 import apeKeys from "./ape-keys";
 import admin from "./admin";
 import docs from "./docs";
+import auth42 from "./auth-42";
 import webhooks from "./webhooks";
 import dev from "./dev";
 import configs from "./configs";
@@ -42,6 +43,7 @@ const APP_START_TIME = Date.now();
 
 const API_ROUTE_MAP = {
   "/docs": docs,
+  "/auth/42": auth42,
 };
 
 const s = initServer();

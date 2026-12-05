@@ -3,6 +3,7 @@ import { tryCatch } from "@monkeytype/util/trycatch";
 import { deleteAllApeKeys } from "../dal/ape-keys";
 import * as BlocklistDal from "../dal/blocklist";
 import { deleteConfig } from "../dal/config";
+import * as FtProfilesDal from "../dal/ft-profiles";
 import * as ConnectionsDal from "../dal/connections";
 import { deleteUserLogs } from "../dal/logs";
 import { deleteAllPresets } from "../dal/preset";
@@ -60,6 +61,7 @@ export async function deleteUserAccount(
     purgeUserFromDailyLeaderboards(uid, configuration.dailyLeaderboards),
     purgeUserFromXpLeaderboards(uid, configuration.leaderboards.weeklyXp),
     ConnectionsDal.deleteByUid(uid),
+    FtProfilesDal.deleteByUid(uid),
   ];
 
   if (userInfo?.discordId !== undefined) {

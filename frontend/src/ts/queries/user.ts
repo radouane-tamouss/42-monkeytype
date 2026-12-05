@@ -74,6 +74,7 @@ async function fetchUser(): Promise<UserData> {
     verified: userData.verified,
     discordId: userData.discordId,
     discordAvatar: userData.discordAvatar,
+    ftAvatar: userData.ftAvatar,
     needsToChangeName: userData.needsToChangeName,
     typingStats: {
       timeTyping: userData.timeTyping ?? 0,

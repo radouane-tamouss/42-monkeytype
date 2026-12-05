@@ -17,6 +17,7 @@ export const LeaderboardEntrySchema = z.object({
   name: z.string(),
   discordId: z.string().optional(),
   discordAvatar: z.string().optional(),
+  ftAvatar: z.string().optional(),
   rank: z.number().nonnegative().int(),
   friendsRank: FriendsRankSchema,
   badgeId: z.number().int().optional(),
@@ -44,6 +45,7 @@ export const RedisXpLeaderboardEntrySchema = z.object({
     .optional()
     .or(z.null().transform((_val) => undefined)),
   discordAvatar: z.string().optional(),
+  ftAvatar: z.string().optional(),
   badgeId: z.number().int().optional(),
   isPremium: z.boolean().optional(),
 });

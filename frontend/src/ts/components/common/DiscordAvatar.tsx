@@ -10,17 +10,24 @@ const [avatar, setAvatar] = createStore<Record<string, boolean>>({});
 export function DiscordAvatar(props: {
   discordId: string | undefined;
   discordAvatar: string | undefined;
+  /** 42 intra photo, shown instead of the Discord one */
+  ftAvatar?: string;
   size?: number;
   class?: string;
   fallbackIcon?: "user-circle" | "user";
 }): JSXElement {
-  const cacheKey = (): string => `${props.discordId}/${props.discordAvatar}`;
+  const source = (): string | undefined => {
+    if (props.ftAvatar !== undefined) return props.ftAvatar;
+    if (props.discordId === undefined || props.discordAvatar === undefined) {
+      return undefined;
+    }
+    return `https://cdn.discordapp.com/avatars/${props.discordId}/${props.discordAvatar}.png?size=${props.size ?? 32}`;
+  };
+  const cacheKey = (): string => `${source()}`;
   const [showSpinner, setShowSpinner] = createSignal(true);
 
-  const showDiscordAvatar = () =>
-    props.discordId !== undefined &&
-    props.discordAvatar !== undefined &&
-    avatar[cacheKey()] !== false;
+  const showImage = () =>
+    source() !== undefined && avatar[cacheKey()] !== false;
 
   const fallback = () => {
     if (
@@ -58,7 +65,7 @@ export function DiscordAvatar(props: {
         props.class,
       )}
     >
-      <Show when={showDiscordAvatar()} fallback={fallback()}>
+      <Show when={showImage()} fallback={fallback()}>
         <Show when={showSpinner()}>
           <LoadingCircle
             color="sub"
@@ -67,8 +74,8 @@ export function DiscordAvatar(props: {
           />
         </Show>
         <img
-          src={`https://cdn.discordapp.com/avatars/${props.discordId}/${props.discordAvatar}.png?size=${props.size ?? 32}`}
-          class="col-start-1 row-start-1 rounded-full"
+          src={source()}
+          class="col-start-1 row-start-1 aspect-square h-full w-full rounded-full object-cover"
           onLoad={() => {
             setAvatar(cacheKey(), true);
             setShowSpinner(false);

@@ -230,6 +230,7 @@ export async function update(
           name: 1,
           discordId: 1,
           discordAvatar: 1,
+          ftAvatar: 1,
           inventory: 1,
           premium: 1,
         },
@@ -241,6 +242,7 @@ export async function update(
           "user.name": "$name",
           "user.discordId": { $ifNull: ["$discordId", "$$REMOVE"] },
           "user.discordAvatar": { $ifNull: ["$discordAvatar", "$$REMOVE"] },
+          "user.ftAvatar": { $ifNull: ["$ftAvatar", "$$REMOVE"] },
           [`${key}.consistency`]: {
             $ifNull: [`$${key}.consistency`, "$$REMOVE"],
           },
@@ -369,6 +371,7 @@ async function createIndex(
     name: 1,
     discordId: 1,
     discordAvatar: 1,
+    ftAvatar: 1,
     inventory: 1,
     premium: 1,
   };

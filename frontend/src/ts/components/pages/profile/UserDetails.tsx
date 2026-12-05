@@ -269,6 +269,7 @@ function AvatarAndName(props: {
         class="h-auto w-full place-self-center"
         size={256}
         discordAvatar={props.profile.discordAvatar}
+        ftAvatar={props.profile.ftAvatar}
         discordId={props.profile.discordId}
       />
 

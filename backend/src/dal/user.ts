@@ -1268,6 +1268,7 @@ export async function getFriends(uid: string): Promise<DBFriend[]> {
           name: true,
           discordId: true,
           discordAvatar: true,
+          ftAvatar: true,
           startedTests: true,
           completedTests: true,
           timeTyping: true,
