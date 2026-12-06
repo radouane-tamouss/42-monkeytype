@@ -32,7 +32,7 @@ export function Footer(): JSXElement {
               icon: "fa-code",
               fixedWidth: true,
             }}
-            href="https://github.com/radouane-tamouss/monkeytype"
+            href="https://github.com/radouane-tamouss/42-monkeytype"
           />
           {/* GPL-3.0: credit the project this is built on */}
           <Button
