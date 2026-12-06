@@ -5,7 +5,7 @@ const FriendsRankSchema = z
   .nonnegative()
   .int()
   .optional()
-  .describe("only available on friendsOnly leaderboard");
+  .describe("position on a friendsOnly or ftScope leaderboard");
 
 export const LeaderboardEntrySchema = z.object({
   wpm: z.number().nonnegative(),
@@ -18,6 +18,8 @@ export const LeaderboardEntrySchema = z.object({
   discordId: z.string().optional(),
   discordAvatar: z.string().optional(),
   ftAvatar: z.string().optional(),
+  ftCampus: z.string().optional(),
+  ftPromo: z.string().optional(),
   rank: z.number().nonnegative().int(),
   friendsRank: FriendsRankSchema,
   badgeId: z.number().int().optional(),
@@ -46,6 +48,8 @@ export const RedisXpLeaderboardEntrySchema = z.object({
     .or(z.null().transform((_val) => undefined)),
   discordAvatar: z.string().optional(),
   ftAvatar: z.string().optional(),
+  ftCampus: z.string().optional(),
+  ftPromo: z.string().optional(),
   badgeId: z.number().int().optional(),
   isPremium: z.boolean().optional(),
 });

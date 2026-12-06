@@ -24,7 +24,17 @@ describe("42 api", () => {
       email: "jdoe@student.example.com",
       image: "https://cdn.example.com/jdoe.jpg",
       campus: "Khouribga",
+      promo: null,
     });
+  });
+
+  it("names the promo after the pool", () => {
+    const user = __testing.parseFtUser({
+      ...me,
+      pool_month: "September",
+      pool_year: "2024",
+    });
+    expect(user.promo).toEqual("september 2024");
   });
 
   it("accepts a student without photo or campus", () => {

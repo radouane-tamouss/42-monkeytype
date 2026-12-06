@@ -1380,3 +1380,12 @@ function migrateUser<T extends { personalBests: PersonalBests }>(user: T): T {
 
   return user;
 }
+
+export type FtFilter = { ftCampus: string; ftPromo?: string };
+
+export async function getUidsByFtFilter(filter: FtFilter): Promise<string[]> {
+  const users = await getUsersCollection()
+    .find(filter, { projection: { uid: true } })
+    .toArray();
+  return users.map((it) => it.uid);
+}

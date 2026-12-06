@@ -11,12 +11,20 @@ import {
 import { addLog } from "./logs";
 import { Collection, Document, ObjectId } from "mongodb";
 import { LeaderboardEntry } from "@monkeytype/schemas/leaderboards";
-import { DBUser, getUsersCollection } from "./user";
+import { DBUser, FtFilter, getUsersCollection } from "./user";
 import MonkeyError from "../utils/error";
 import { aggregateWithAcceptedConnections } from "./connections";
 
 export type DBLeaderboardEntry = LeaderboardEntry & {
   _id: ObjectId;
+};
+
+/** Position among the entries left after filtering. */
+const rankWithinFilter: Document = {
+  $setWindowFields: {
+    sortBy: { rank: 1 },
+    output: { friendsRank: { $documentNumber: {} } },
+  },
 };
 
 function getCollectionName(key: {
@@ -41,6 +49,7 @@ export async function get(
   pageSize: number,
   premiumFeaturesEnabled: boolean = false,
   uid?: string,
+  ftFilter?: FtFilter,
 ): Promise<DBLeaderboardEntry[] | false> {
   if (page < 0 || pageSize < 0) {
     throw new MonkeyError(500, "Invalid page or pageSize");
@@ -58,21 +67,21 @@ export async function get(
   ];
 
   try {
-    if (uid !== undefined) {
+    if (ftFilter !== undefined) {
+      leaderboard = await getCollection({ language, mode, mode2 })
+        .aggregate<DBLeaderboardEntry>([
+          { $match: ftFilter },
+          rankWithinFilter,
+          ...pipeline,
+        ])
+        .toArray();
+    } else if (uid !== undefined) {
       leaderboard = await aggregateWithAcceptedConnections(
         {
           uid,
           collectionName: getCollectionName({ language, mode, mode2 }),
         },
-        [
-          {
-            $setWindowFields: {
-              sortBy: { rank: 1 },
-              output: { friendsRank: { $documentNumber: {} } },
-            },
-          },
-          ...pipeline,
-        ],
+        [rankWithinFilter, ...pipeline],
       );
     } else {
       leaderboard = await getCollection({ language, mode, mode2 })
@@ -101,8 +110,12 @@ export async function getCount(
   mode2: string,
   language: string,
   uid?: string,
+  ftFilter?: FtFilter,
 ): Promise<number> {
   const key = `${language}_${mode}_${mode2}`;
+  if (ftFilter !== undefined) {
+    return getCollection({ language, mode, mode2 }).countDocuments(ftFilter);
+  }
   if (uid === undefined && cachedCounts.has(key)) {
     return cachedCounts.get(key) as number;
   } else {
@@ -135,9 +148,19 @@ export async function getRank(
   language: string,
   uid: string,
   friendsOnly: boolean = false,
+  ftFilter?: FtFilter,
 ): Promise<DBLeaderboardEntry | null | false> {
   try {
-    if (!friendsOnly) {
+    if (ftFilter !== undefined) {
+      const results = await getCollection({ language, mode, mode2 })
+        .aggregate<DBLeaderboardEntry>([
+          { $match: ftFilter },
+          rankWithinFilter,
+          { $match: { uid } },
+        ])
+        .toArray();
+      return results[0] ?? null;
+    } else if (!friendsOnly) {
       const entry = await getCollection({ language, mode, mode2 }).findOne({
         uid,
       });
@@ -150,15 +173,7 @@ export async function getRank(
             collectionName: getCollectionName({ language, mode, mode2 }),
             uid,
           },
-          [
-            {
-              $setWindowFields: {
-                sortBy: { rank: 1 },
-                output: { friendsRank: { $documentNumber: {} } },
-              },
-            },
-            { $match: { uid } },
-          ],
+          [rankWithinFilter, { $match: { uid } }],
         );
       return results[0] ?? null;
     }
@@ -231,6 +246,8 @@ export async function update(
           discordId: 1,
           discordAvatar: 1,
           ftAvatar: 1,
+          ftCampus: 1,
+          ftPromo: 1,
           inventory: 1,
           premium: 1,
         },
@@ -243,6 +260,8 @@ export async function update(
           "user.discordId": { $ifNull: ["$discordId", "$$REMOVE"] },
           "user.discordAvatar": { $ifNull: ["$discordAvatar", "$$REMOVE"] },
           "user.ftAvatar": { $ifNull: ["$ftAvatar", "$$REMOVE"] },
+          "user.ftCampus": { $ifNull: ["$ftCampus", "$$REMOVE"] },
+          "user.ftPromo": { $ifNull: ["$ftPromo", "$$REMOVE"] },
           [`${key}.consistency`]: {
             $ifNull: [`$${key}.consistency`, "$$REMOVE"],
           },
@@ -372,6 +391,8 @@ async function createIndex(
     discordId: 1,
     discordAvatar: 1,
     ftAvatar: 1,
+    ftCampus: 1,
+    ftPromo: 1,
     inventory: 1,
     premium: 1,
   };

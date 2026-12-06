@@ -268,6 +268,8 @@ export const UserSchema = z.object({
   discordId: z.string().optional(),
   discordAvatar: z.string().optional(),
   ftAvatar: z.string().url().optional(),
+  ftCampus: z.string().optional(),
+  ftPromo: z.string().optional(),
   tags: z.array(UserTagSchema).optional(),
   profileDetails: UserProfileDetailsSchema.optional(),
   customThemes: z.array(CustomThemeSchema).optional(),

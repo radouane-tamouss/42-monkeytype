@@ -11,8 +11,10 @@ export const BASE_CONFIGURATION: Configuration = {
     responseSlowdownMs: 0,
   },
   results: {
-    savingEnabled: false,
-    objectHashCheckEnabled: false,
+    // 42: saving, profiles, XP and the daily and weekly boards are on, the
+    // competition doesn't work without them
+    savingEnabled: true,
+    objectHashCheckEnabled: true, // 42: rejects hand edited submissions
     filterPresets: {
       enabled: false,
       maxPresetsPerUser: 0,
@@ -45,8 +47,8 @@ export const BASE_CONFIGURATION: Configuration = {
   users: {
     signUp: false,
     lastHashesCheck: {
-      enabled: false,
-      maxHashes: 0,
+      enabled: true, // 42: rejects the same result sent again
+      maxHashes: 50,
     },
     discordIntegration: {
       enabled: false,
@@ -57,12 +59,12 @@ export const BASE_CONFIGURATION: Configuration = {
       maxHours: 1,
     },
     profiles: {
-      enabled: false,
+      enabled: true,
     },
     xp: {
-      enabled: false,
+      enabled: true,
       funboxBonus: 0,
-      gainMultiplier: 0,
+      gainMultiplier: 1,
       maxDailyBonus: 0,
       minDailyBonus: 0,
       streak: {
@@ -87,19 +89,19 @@ export const BASE_CONFIGURATION: Configuration = {
     },
   },
   dailyLeaderboards: {
-    enabled: false,
-    maxResults: 0,
-    leaderboardExpirationTimeInDays: 0,
-    validModeRules: [],
+    enabled: true,
+    maxResults: 2000,
+    leaderboardExpirationTimeInDays: 2, // keeps yesterday's board
+    validModeRules: [{ language: "english", mode: "time", mode2: "(15|60)" }],
     scheduleRewardsModeRules: [],
     topResultsToAnnounce: 1, // This should never be 0. Setting to zero will announce all results.
     xpRewardBrackets: [],
   },
   leaderboards: {
-    minTimeTyping: 2 * 60 * 60,
+    minTimeTyping: 30 * 60,
     weeklyXp: {
-      enabled: false,
-      expirationTimeInDays: 0, // This should atleast be 15
+      enabled: true,
+      expirationTimeInDays: 15, // This should atleast be 15
       xpRewardBrackets: [],
     },
   },

@@ -178,10 +178,13 @@ async function authenticateWithBearerToken(
     }
 
     if (options.requireFreshToken) {
-      const now = Date.now();
-      const tokenIssuedAt = new Date(decodedToken.iat * 1000).getTime();
+      // 42: students confirm by signing in again, so it's the sign in that has
+      // to be recent. A token refresh renews `iat`, not `auth_time`
+      const [since, maxAge] = isFtAuthEnabled()
+        ? [decodedToken.auth_time, 5 * 60]
+        : [decodedToken.iat, 60];
 
-      if (now - tokenIssuedAt > 60 * 1000) {
+      if (Date.now() - since * 1000 > maxAge * 1000) {
         throw new MonkeyError(
           401,
           "Unauthorized",

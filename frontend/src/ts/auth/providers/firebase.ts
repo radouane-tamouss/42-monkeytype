@@ -26,7 +26,7 @@ import {
 } from "firebase/auth";
 import { createErrorMessage } from "../../utils/error";
 import { getFirebaseApp } from "../../integrations/firebase-app";
-import { finishFtLogin } from "../ft-login";
+import { finishFtLogin, startFtLogin } from "../ft-login";
 import { tryCatch } from "@monkeytype/util/trycatch";
 import {
   AuthError,
@@ -150,6 +150,14 @@ export const firebaseAuthProvider: AuthProvider = {
 
   async reauthenticate(options) {
     const user = requireUser();
+    if (options.method === "42") {
+      const { authTime } = await user.getIdTokenResult();
+      // under the server's 5 minutes, to leave time for the request
+      if (Date.now() - Date.parse(authTime) < 4 * 60 * 1000) return;
+      startFtLogin(window.location.pathname + window.location.search);
+      // the page is leaving
+      await new Promise<never>(() => undefined);
+    }
     if (isPasswordMethod(options)) {
       const credential = EmailAuthProvider.credential(
         user.email as string,

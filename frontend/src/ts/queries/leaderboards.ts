@@ -4,12 +4,16 @@ import {
 } from "@monkeytype/contracts/leaderboards";
 import { queryOptions } from "@tanstack/solid-query";
 import Ape from "../ape";
-import { pageSize, Selection } from "../states/leaderboard-selection";
+import {
+  isFiltered,
+  pageSize,
+  Selection,
+} from "../states/leaderboard-selection";
 
 const queryKeys = {
   root: (options: Selection & { userSpecific?: true }) => [
     //don't use baseKey, we require the key to have the options at the same position for user and non user specific
-    options.userSpecific === true || options.friendsOnly
+    options.userSpecific === true || isFiltered(options)
       ? "user"
       : "leaderboard",
     "leaderboard",
@@ -19,6 +23,7 @@ const queryKeys = {
       mode2: options.mode2,
       language: options.language,
       friendsOnly: options.friendsOnly,
+      ftScope: options.ftScope,
       previous: options.previous,
     },
   ],
@@ -40,6 +45,7 @@ export const getLeaderboardQueryOptions = (
     queryFn: async () => {
       const baseQuery = {
         friendsOnly: options.friendsOnly ? true : undefined,
+        ftScope: options.ftScope,
         pageSize,
         page: options.page,
       };
@@ -98,6 +104,7 @@ export const getRankQueryOptions = (options: Selection) =>
         request = Ape.leaderboards.getWeeklyXpRank({
           query: {
             friendsOnly: options.friendsOnly ? true : undefined,
+            ftScope: options.ftScope,
             weeksBefore: options.previous ? 1 : undefined,
           },
         });
@@ -107,6 +114,7 @@ export const getRankQueryOptions = (options: Selection) =>
           mode2: options.mode2,
           language: options.language,
           friendsOnly: options.friendsOnly ? true : undefined,
+          ftScope: options.ftScope,
         };
         if (options.type === "allTime") {
           request = Ape.leaderboards.getRank({ query: baseQuery });

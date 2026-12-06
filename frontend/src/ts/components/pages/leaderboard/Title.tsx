@@ -28,7 +28,12 @@ export function Title(props: {
           ? "Weekly XP"
           : "Daily";
 
-    const friend = props.selection.friendsOnly ? "Friends " : "";
+    const players =
+      props.selection.ftScope !== undefined
+        ? `${capitalizeFirstLetter(props.selection.ftScope)} `
+        : props.selection.friendsOnly
+          ? "Friends "
+          : "";
 
     const language = capitalizeFirstLetter(props.selection.language ?? "");
 
@@ -36,7 +41,7 @@ export function Title(props: {
       props.selection.type !== "weekly"
         ? ` ${capitalizeFirstLetter(props.selection.mode ?? "")} ${props.selection.mode2}`
         : "";
-    return `${type} ${language} ${mode} ${friend}Leaderboard`;
+    return `${type} ${language} ${mode} ${players}Leaderboard`;
   });
 
   const subTitle = createMemo(() => {

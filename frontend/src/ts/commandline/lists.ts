@@ -38,8 +38,6 @@ import { fixSkillIssue } from "../components/layout/overlays/SkillIssueFix";
 import { getResultData } from "../test/engine/state";
 import { compressEventLog } from "../test/engine/events/compress";
 
-const adsCommands = buildCommands("ads");
-
 export const commands: CommandsSubgroup = {
   title: "",
   list: [
@@ -207,9 +205,6 @@ export const commands: CommandsSubgroup = {
       "monkey",
     ),
 
-    //danger zone
-    ...adsCommands,
-
     //other
     ...LoadChallengeCommands,
     ...NavigationCommands,
@@ -322,14 +317,6 @@ export const commands: CommandsSubgroup = {
       },
     },
     {
-      id: "joinDiscord",
-      display: "Join the Discord server",
-      fa: { icon: "fa-users" },
-      exec: (): void => {
-        window.open("https://discord.gg/monkeytype");
-      },
-    },
-    {
       id: "signOut",
       display: "Sign out",
       fa: { icon: "fa-sign-out-alt" },
@@ -349,7 +336,6 @@ const lists: Record<CommandlineListKey, CommandsSubgroup | undefined> = {
   minBurst: MinBurstCommands[0]?.subgroup,
   funbox: FunboxCommands[0]?.subgroup,
   tags: TagsCommands[0]?.subgroup,
-  ads: adsCommands[0]?.subgroup,
 };
 
 const subgroupByConfigKey = Object.fromEntries(

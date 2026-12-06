@@ -128,26 +128,20 @@ function getPlugins({
       injectRegister: null,
       registerType: "autoUpdate",
       manifest: {
-        short_name: "Monkeytype",
-        name: "Monkeytype",
+        short_name: "42 Monkeytype",
+        name: "42 Monkeytype",
         start_url: "/",
         icons: [
           {
-            src: "/images/icons/maskable_icon_x512.png",
-            sizes: "512x512",
-            type: "image/png",
-            purpose: "maskable",
-          },
-          {
-            src: "/images/icons/general_icon_x512.png",
-            sizes: "512x512",
-            type: "image/png",
+            src: "/images/favicon/42.svg",
+            sizes: "any",
+            type: "image/svg+xml",
             purpose: "any",
           },
         ],
-        background_color: "#323437",
+        background_color: "#111316",
         display: "standalone",
-        theme_color: "#323437",
+        theme_color: "#111316",
       },
       manifestFilename: "manifest.json",
       workbox: {

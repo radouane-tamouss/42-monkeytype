@@ -3,6 +3,7 @@ import { setup } from "../../__testData__/controller-test";
 import { ObjectId } from "mongodb";
 import * as LeaderboardDal from "../../../src/dal/leaderboards";
 import * as ConnectionsDal from "../../../src/dal/connections";
+import * as UserDal from "../../../src/dal/user";
 import * as DailyLeaderboards from "../../../src/utils/daily-leaderboards";
 import * as WeeklyXpLeaderboard from "../../../src/services/weekly-xp-leaderboard";
 import * as Configuration from "../../../src/init/configuration";
@@ -26,6 +27,65 @@ const allModes = [
 ];
 
 describe("Loaderboard Controller", () => {
+  describe("campus and promo", () => {
+    const getPartialUserMock = vi.spyOn(UserDal, "getPartialUser");
+    const getMock = vi.spyOn(LeaderboardDal, "get");
+    const getCountMock = vi.spyOn(LeaderboardDal, "getCount");
+    const query = { language: "english", mode: "time", mode2: "60" };
+
+    beforeEach(() => {
+      getMock.mockClear().mockResolvedValue([]);
+      getCountMock.mockClear().mockResolvedValue(0);
+      getPartialUserMock.mockClear().mockResolvedValue({
+        ftCampus: "Benguerir",
+        ftPromo: "september 2024",
+      } as any);
+    });
+
+    afterEach(() => {
+      getPartialUserMock.mockReset();
+      getMock.mockReset();
+      getCountMock.mockReset();
+    });
+
+    it.each([
+      ["campus", { ftCampus: "Benguerir" }],
+      ["promo", { ftCampus: "Benguerir", ftPromo: "september 2024" }],
+    ])("should limit to the user's %s", async (ftScope, filter) => {
+      await mockApp
+        .get("/leaderboards")
+        .set("Authorization", `Bearer ${uid}`)
+        .query({ ...query, ftScope })
+        .expect(200);
+
+      expect(getMock.mock.calls[0]?.[7]).toEqual(filter);
+      expect(getCountMock.mock.calls[0]?.[4]).toEqual(filter);
+    });
+
+    it("should fail when the promo isn't known", async () => {
+      getPartialUserMock.mockResolvedValue({ ftCampus: "Benguerir" } as any);
+
+      const { body } = await mockApp
+        .get("/leaderboards")
+        .set("Authorization", `Bearer ${uid}`)
+        .query({ ...query, ftScope: "promo" })
+        .expect(404);
+
+      expect(body.message).toEqual(
+        "Your 42 promo isn't known yet, sign out and in again",
+      );
+    });
+
+    it("should need a signed in user", async () => {
+      await mockApp
+        .get("/leaderboards")
+        .query({ ...query, ftScope: "campus" })
+        .expect(401);
+
+      expect(getMock).not.toHaveBeenCalled();
+    });
+  });
+
   describe("get leaderboard", () => {
     const getLeaderboardMock = vi.spyOn(LeaderboardDal, "get");
     const getLeaderboardCountMock = vi.spyOn(LeaderboardDal, "getCount");
@@ -96,12 +156,14 @@ describe("Loaderboard Controller", () => {
         50,
         false,
         undefined,
+        undefined,
       );
 
       expect(getLeaderboardCountMock).toHaveBeenCalledWith(
         "time",
         "60",
         "english",
+        undefined,
         undefined,
       );
     });
@@ -144,6 +206,7 @@ describe("Loaderboard Controller", () => {
         pageSize,
         false,
         undefined,
+        undefined,
       );
     });
 
@@ -177,12 +240,14 @@ describe("Loaderboard Controller", () => {
         50,
         false,
         uid,
+        undefined,
       );
       expect(getLeaderboardCountMock).toHaveBeenCalledWith(
         "time",
         "60",
         "english",
         uid,
+        undefined,
       );
     });
 
@@ -330,6 +395,7 @@ describe("Loaderboard Controller", () => {
         "english",
         uid,
         false,
+        undefined,
       );
     });
     it("should get for english time 60 friends only", async () => {
@@ -356,6 +422,7 @@ describe("Loaderboard Controller", () => {
         "english",
         uid,
         true,
+        undefined,
       );
     });
     it("should get null if no rank", async () => {
@@ -382,6 +449,7 @@ describe("Loaderboard Controller", () => {
         "english",
         uid,
         true,
+        undefined,
       );
       expect(body).toEqual({
         message: "Rank retrieved",

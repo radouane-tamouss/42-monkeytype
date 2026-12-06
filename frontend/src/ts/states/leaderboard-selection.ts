@@ -9,10 +9,13 @@ import { getUserData } from "../queries/user";
 
 export const pageSize = 50;
 
+const FtScopeSchema = z.enum(["campus", "promo"]);
+
 export type LeaderboardType = Selection["type"];
 const XpSelection = z.object({
   type: z.literal("weekly"),
   friendsOnly: z.boolean(),
+  ftScope: FtScopeSchema.optional(),
   previous: z.boolean(),
   language: z.never().optional(),
   mode: z.never().optional(),
@@ -21,6 +24,7 @@ const XpSelection = z.object({
 const SpeedSelection = z.object({
   type: z.enum(["daily", "allTime"]),
   friendsOnly: z.boolean(),
+  ftScope: FtScopeSchema.optional(),
   previous: z.boolean(),
   mode: ModeSchema,
   mode2: z.string(),
@@ -42,6 +46,8 @@ export const LeaderboardSearchSchema = z.object({
   yesterday: SearchFlagSchema,
   lastWeek: SearchFlagSchema,
   friendsOnly: SearchFlagSchema,
+  /** my 42 campus or promo only */
+  ftScope: FtScopeSchema.optional().catch(undefined),
   /** 1-based */
   page: z.coerce.number().int().min(1).optional().catch(undefined),
   /** jump to the page containing the user once their rank is known */
@@ -69,6 +75,7 @@ export function toLeaderboardSearch(
     lastWeek: selection.type === "weekly" ? previous : undefined,
     yesterday: selection.type === "daily" ? previous : undefined,
     friendsOnly: selection.friendsOnly ? true : undefined,
+    ftScope: selection.ftScope,
   };
 }
 
@@ -80,7 +87,12 @@ export function getMissingLeaderboardSearch(
   return toLeaderboardSearch(getLastSelection());
 }
 
-/** The selection `search` shows (friends only needs a signed in user). */
+/** Whether only some of the players are listed, ranked among themselves. */
+export function isFiltered(selection: Selection): boolean {
+  return selection.friendsOnly || selection.ftScope !== undefined;
+}
+
+/** The selection `search` shows (filters need a signed in user). */
 export function toSelection(search: LeaderboardSearch): Selection {
   if (search.type === undefined) return getLastSelection();
   const friendsOnly =
@@ -88,12 +100,20 @@ export function toSelection(search: LeaderboardSearch): Selection {
     getUserData() !== undefined &&
     getServerConfiguration()?.connections.enabled !== false;
 
+  const ftScope = getUserData() !== undefined ? search.ftScope : undefined;
+
   if (search.type === "weekly") {
-    return { type: "weekly", friendsOnly, previous: search.lastWeek ?? false };
+    return {
+      type: "weekly",
+      friendsOnly,
+      ftScope,
+      previous: search.lastWeek ?? false,
+    };
   }
   return {
     type: search.type,
     friendsOnly,
+    ftScope,
     mode: search.mode ?? "time",
     mode2: search.mode2 ?? "15",
     language: search.language ?? "english",

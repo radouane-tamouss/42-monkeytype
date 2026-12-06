@@ -35,6 +35,7 @@ import MonkeyError, { isFirebaseError } from "../../../src/utils/error";
 import * as WeeklyXpLeaderboard from "../../../src/services/weekly-xp-leaderboard";
 import * as ConnectionsDal from "../../../src/dal/connections";
 import * as FtProfilesDal from "../../../src/dal/ft-profiles";
+import * as FtApi from "../../../src/utils/ft-api";
 import { pb } from "../../__testData__/users";
 import Test from "supertest/lib/test";
 
@@ -1045,6 +1046,21 @@ describe("user controller test", () => {
         uid,
       );
       expect(connectionsUpdateNameMock).toHaveBeenCalledWith(uid, "newName");
+    });
+
+    it("should not update the username with 42 sign in", async () => {
+      const ftMock = vi.spyOn(FtApi, "isFtAuthEnabled").mockReturnValue(true);
+      mockAuth.modifyToken({ auth_time: Date.now() / 1000, ft42: true });
+
+      const { body } = await mockApp
+        .patch("/users/name")
+        .set("Authorization", `Bearer ${uid}`)
+        .send({ name: "newName" })
+        .expect(403);
+
+      expect(body.message).toEqual("Your name is your 42 login");
+      expect(updateNameMock).not.toHaveBeenCalled();
+      ftMock.mockRestore();
     });
 
     it("should fail if username is blocked", async () => {

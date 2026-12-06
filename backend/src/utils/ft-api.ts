@@ -30,6 +30,8 @@ const MeSchema = z.object({
   campus_users: z
     .array(z.object({ campus_id: z.number(), is_primary: z.boolean() }))
     .default([]),
+  pool_month: z.string().nullish(),
+  pool_year: z.string().nullish(),
 });
 
 export type FtUser = {
@@ -38,6 +40,8 @@ export type FtUser = {
   email: string;
   image: string | null;
   campus: string | null;
+  /** month and year of the student's pool, like "september 2024" */
+  promo: string | null;
 };
 
 export type FtPhoto = { type: string; data: Buffer };
@@ -165,7 +169,13 @@ function parseFtUser(body: unknown): FtUser {
     email: me.email,
     image: me.image?.link ?? null,
     campus: campus?.name ?? null,
+    promo: toPromo(me.pool_month ?? "", me.pool_year ?? ""),
   };
+}
+
+function toPromo(month: string, year: string): string | null {
+  if (month === "" || year === "") return null;
+  return `${month.toLowerCase()} ${year}`;
 }
 
 export const __testing = { parseFtUser, fetchPhoto };

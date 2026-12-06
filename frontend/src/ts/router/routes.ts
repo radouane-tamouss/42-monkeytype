@@ -250,6 +250,7 @@ const leaderboards = createRoute({
     yesterday: search.yesterday,
     lastWeek: search.lastWeek,
     friendsOnly: search.friendsOnly,
+    ftScope: search.ftScope,
     page: search.page,
   }),
   beforeLoad: ({ search }) => {

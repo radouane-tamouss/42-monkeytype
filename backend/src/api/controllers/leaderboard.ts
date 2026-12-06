@@ -1,11 +1,13 @@
 import { MonkeyResponse } from "../../utils/monkey-response";
 import * as LeaderboardsDAL from "../../dal/leaderboards";
 import * as ConnectionsDal from "../../dal/connections";
+import * as UserDAL from "../../dal/user";
 import MonkeyError from "../../utils/error";
 import * as DailyLeaderboards from "../../utils/daily-leaderboards";
 import * as WeeklyXpLeaderboard from "../../services/weekly-xp-leaderboard";
 import {
   DailyLeaderboardQuery,
+  FriendsOnlyQuery,
   GetDailyLeaderboardQuery,
   GetDailyLeaderboardRankQuery,
   GetDailyLeaderboardResponse,
@@ -31,7 +33,8 @@ import { omit } from "../../utils/misc";
 export async function getLeaderboard(
   req: MonkeyRequest<GetLeaderboardQuery>,
 ): Promise<GetLeaderboardResponse> {
-  const { language, mode, mode2, page, pageSize, friendsOnly } = req.query;
+  const { language, mode, mode2, page, pageSize, friendsOnly, ftScope } =
+    req.query;
   const { uid } = req.ctx.decodedToken;
   const connectionsConfig = req.ctx.configuration.connections;
 
@@ -44,6 +47,7 @@ export async function getLeaderboard(
   }
 
   const friendsOnlyUid = getFriendsOnlyUid(uid, friendsOnly, connectionsConfig);
+  const ftFilter = await getFtFilter(uid, ftScope);
 
   const leaderboard = await LeaderboardsDAL.get(
     mode,
@@ -53,6 +57,7 @@ export async function getLeaderboard(
     pageSize,
     req.ctx.configuration.users.premium.enabled,
     friendsOnlyUid,
+    ftFilter,
   );
 
   if (leaderboard === false) {
@@ -67,6 +72,7 @@ export async function getLeaderboard(
     mode2,
     language,
     friendsOnlyUid,
+    ftFilter,
   );
   const normalizedLeaderboard = leaderboard.map((it) => omit(it, ["_id"]));
 
@@ -80,7 +86,7 @@ export async function getLeaderboard(
 export async function getRankFromLeaderboard(
   req: MonkeyRequest<GetLeaderboardRankQuery>,
 ): Promise<GetLeaderboardRankResponse> {
-  const { language, mode, mode2, friendsOnly } = req.query;
+  const { language, mode, mode2, friendsOnly, ftScope } = req.query;
   const { uid } = req.ctx.decodedToken;
   const connectionsConfig = req.ctx.configuration.connections;
 
@@ -90,6 +96,7 @@ export async function getRankFromLeaderboard(
     language,
     uid,
     getFriendsOnlyUid(uid, friendsOnly, connectionsConfig) !== undefined,
+    await getFtFilter(uid, ftScope),
   );
   if (data === false) {
     throw new MonkeyError(
@@ -131,13 +138,14 @@ function getDailyLeaderboardWithError(
 export async function getDailyLeaderboard(
   req: MonkeyRequest<GetDailyLeaderboardQuery>,
 ): Promise<GetDailyLeaderboardResponse> {
-  const { page, pageSize, friendsOnly } = req.query;
+  const { page, pageSize, friendsOnly, ftScope } = req.query;
   const { uid } = req.ctx.decodedToken;
   const connectionsConfig = req.ctx.configuration.connections;
 
-  const friendUids = await getFriendsUids(
+  const userIds = await getFilterUids(
     uid,
     friendsOnly === true,
+    ftScope,
     connectionsConfig,
   );
 
@@ -151,7 +159,7 @@ export async function getDailyLeaderboard(
     pageSize,
     req.ctx.configuration.dailyLeaderboards,
     req.ctx.configuration.users.premium.enabled,
-    friendUids,
+    userIds,
   );
 
   return new MonkeyResponse("Daily leaderboard retrieved", {
@@ -165,13 +173,14 @@ export async function getDailyLeaderboard(
 export async function getDailyLeaderboardRank(
   req: MonkeyRequest<GetDailyLeaderboardRankQuery>,
 ): Promise<GetLeaderboardDailyRankResponse> {
-  const { friendsOnly } = req.query;
+  const { friendsOnly, ftScope } = req.query;
   const { uid } = req.ctx.decodedToken;
   const connectionsConfig = req.ctx.configuration.connections;
 
-  const friendUids = await getFriendsUids(
+  const userIds = await getFilterUids(
     uid,
     friendsOnly === true,
+    ftScope,
     connectionsConfig,
   );
 
@@ -183,7 +192,7 @@ export async function getDailyLeaderboardRank(
   const rank = await dailyLeaderboard.getRank(
     uid,
     req.ctx.configuration.dailyLeaderboards,
-    friendUids,
+    userIds,
   );
 
   return new MonkeyResponse("Daily leaderboard rank retrieved", rank);
@@ -209,14 +218,15 @@ function getWeeklyXpLeaderboardWithError(
 export async function getWeeklyXpLeaderboard(
   req: MonkeyRequest<GetWeeklyXpLeaderboardQuery>,
 ): Promise<GetWeeklyXpLeaderboardResponse> {
-  const { page, pageSize, weeksBefore, friendsOnly } = req.query;
+  const { page, pageSize, weeksBefore, friendsOnly, ftScope } = req.query;
 
   const { uid } = req.ctx.decodedToken;
   const connectionsConfig = req.ctx.configuration.connections;
 
-  const friendUids = await getFriendsUids(
+  const userIds = await getFilterUids(
     uid,
     friendsOnly === true,
+    ftScope,
     connectionsConfig,
   );
 
@@ -229,7 +239,7 @@ export async function getWeeklyXpLeaderboard(
     pageSize,
     req.ctx.configuration.leaderboards.weeklyXp,
     req.ctx.configuration.users.premium.enabled,
-    friendUids,
+    userIds,
   );
 
   return new MonkeyResponse("Weekly xp leaderboard retrieved", {
@@ -242,13 +252,14 @@ export async function getWeeklyXpLeaderboard(
 export async function getWeeklyXpLeaderboardRank(
   req: MonkeyRequest<GetWeeklyXpLeaderboardRankQuery>,
 ): Promise<GetWeeklyXpLeaderboardRankResponse> {
-  const { friendsOnly } = req.query;
+  const { friendsOnly, ftScope } = req.query;
   const { uid } = req.ctx.decodedToken;
   const connectionsConfig = req.ctx.configuration.connections;
 
-  const friendUids = await getFriendsUids(
+  const userIds = await getFilterUids(
     uid,
     friendsOnly === true,
+    ftScope,
     connectionsConfig,
   );
 
@@ -259,17 +270,23 @@ export async function getWeeklyXpLeaderboardRank(
   const rankEntry = await weeklyXpLeaderboard.getRank(
     uid,
     req.ctx.configuration.leaderboards.weeklyXp,
-    friendUids,
+    userIds,
   );
 
   return new MonkeyResponse("Weekly xp leaderboard rank retrieved", rankEntry);
 }
 
-async function getFriendsUids(
+/** The users a filtered leaderboard is limited to, if it is filtered. */
+async function getFilterUids(
   uid: string,
   friendsOnly: boolean,
+  ftScope: FriendsOnlyQuery["ftScope"],
   friendsConfig: Configuration["connections"],
 ): Promise<string[] | undefined> {
+  const ftFilter = await getFtFilter(uid, ftScope);
+  if (ftFilter !== undefined) {
+    return await UserDAL.getUidsByFtFilter(ftFilter);
+  }
   if (uid !== "" && friendsOnly) {
     if (!friendsConfig.enabled) {
       throw new MonkeyError(503, "This feature is currently unavailable.");
@@ -277,6 +294,32 @@ async function getFriendsUids(
     return await ConnectionsDal.getFriendsUids(uid);
   }
   return undefined;
+}
+
+/** The signed in student's campus, or their promo on that campus. */
+async function getFtFilter(
+  uid: string,
+  ftScope: FriendsOnlyQuery["ftScope"],
+): Promise<UserDAL.FtFilter | undefined> {
+  if (ftScope === undefined) return undefined;
+  if (uid === "") {
+    throw new MonkeyError(401, "Sign in to see your campus and promo");
+  }
+  const { ftCampus, ftPromo } = await UserDAL.getPartialUser(
+    uid,
+    "get leaderboard",
+    ["ftCampus", "ftPromo"],
+  );
+  if (
+    ftCampus === undefined ||
+    (ftScope === "promo" && ftPromo === undefined)
+  ) {
+    throw new MonkeyError(
+      404,
+      `Your 42 ${ftScope} isn't known yet, sign out and in again`,
+    );
+  }
+  return ftScope === "campus" ? { ftCampus } : { ftCampus, ftPromo };
 }
 
 function getFriendsOnlyUid(

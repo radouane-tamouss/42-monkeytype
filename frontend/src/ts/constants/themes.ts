@@ -24,6 +24,18 @@ export const ThemeSchema = z.object({
 export type Theme = z.infer<typeof ThemeSchema>;
 export type ColorName = keyof Omit<Theme, "hasCss">;
 export const themes: Record<ThemeName, Theme> = {
+  "42_dark": {
+    bg: "#111316",
+    caret: "#00babc",
+    main: "#00babc",
+    sub: "#6b7280",
+    subAlt: "#1b1e24",
+    text: "#e6e8eb",
+    error: "#ff5c6c",
+    errorExtra: "#a33a45",
+    colorfulError: "#ff5c6c",
+    colorfulErrorExtra: "#a33a45",
+  },
   "8008": {
     bg: "#333a45",
     caret: "#f44c7f",

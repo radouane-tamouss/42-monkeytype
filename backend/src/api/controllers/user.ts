@@ -5,6 +5,7 @@ import MonkeyError, {
 } from "../../utils/error";
 import { MonkeyResponse } from "../../utils/monkey-response";
 import * as DiscordUtils from "../../utils/discord";
+import { isFtAuthEnabled } from "../../utils/ft-api";
 import {
   buildAgentLog,
   getFrontendUrl,
@@ -315,6 +316,11 @@ export async function updateName(
 ): Promise<MonkeyResponse> {
   const { uid } = req.ctx.decodedToken;
   const { name } = req.body;
+
+  // leaderboards rely on names being the intra logins
+  if (isFtAuthEnabled()) {
+    throw new MonkeyError(403, "Your name is your 42 login");
+  }
 
   const blocklisted = await BlocklistDal.contains({ name });
   if (blocklisted) {

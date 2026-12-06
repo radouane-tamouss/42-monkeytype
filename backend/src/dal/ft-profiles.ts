@@ -11,14 +11,22 @@ type DBFtProfile = Omit<FtUser, "id" | "email"> & {
 type DBFtPhoto = { uid: string; type: string; data: Binary };
 
 export async function upsert(uid: string, user: FtUser): Promise<void> {
-  const { id, login, image, campus } = user;
-  await db
-    .collection<DBFtProfile>("ft-profiles")
-    .updateOne(
-      { uid },
-      { $set: { uid, ftId: id, login, image, campus, updatedAt: Date.now() } },
-      { upsert: true },
-    );
+  const { id, login, image, campus, promo } = user;
+  await db.collection<DBFtProfile>("ft-profiles").updateOne(
+    { uid },
+    {
+      $set: {
+        uid,
+        ftId: id,
+        login,
+        image,
+        campus,
+        promo,
+        updatedAt: Date.now(),
+      },
+    },
+    { upsert: true },
+  );
 }
 
 export async function savePhoto(uid: string, photo: FtPhoto): Promise<void> {

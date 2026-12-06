@@ -18,6 +18,8 @@ type ValidLeaderboards = {
   daily: LanguagesByModeByMode2;
 };
 
+type Players = "everyone" | "campus" | "promo" | "friends";
+
 export type ModeSelect = Pick<Selection, "mode" | "mode2">;
 
 export function Sidebar(props: {
@@ -46,9 +48,30 @@ export function Sidebar(props: {
   const selectLanguage = (language: Language) => {
     updateSelection({ language });
   };
-  const selectFriendsOnly = (friendsOnly: boolean) => {
-    updateSelection({ friendsOnly });
+  const selectPlayers = (players: Players) => {
+    updateSelection({
+      friendsOnly: players === "friends",
+      ftScope:
+        players === "campus" || players === "promo" ? players : undefined,
+    });
   };
+  const players = (): Players =>
+    props.selection().ftScope ??
+    (props.selection().friendsOnly ? "friends" : "everyone");
+  const playerItems = (): GroupItem<Players>[] => [
+    { id: "everyone", text: "all 42", icon: "fa-users" },
+    { id: "campus", text: "my campus", icon: "fa-building" },
+    { id: "promo", text: "my promo", icon: "fa-graduation-cap" },
+    ...(props.connectionsEnabled
+      ? [
+          {
+            id: "friends" as const,
+            text: "friends only",
+            icon: "fa-user-friends" as const,
+          },
+        ]
+      : []),
+  ];
 
   return (
     <>
@@ -65,14 +88,11 @@ export function Sidebar(props: {
           { id: "daily", text: "daily", icon: "fa-sun" },
         ]}
       />
-      <Show when={isAuthenticated() && props.connectionsEnabled}>
+      <Show when={isAuthenticated()}>
         <Group
-          selected={props.selection().friendsOnly}
-          onSelect={selectFriendsOnly}
-          items={[
-            { id: false, text: "everyone", icon: "fa-users" },
-            { id: true, text: "friends only", icon: "fa-user-friends" },
-          ]}
+          selected={players()}
+          onSelect={selectPlayers}
+          items={playerItems()}
         />
       </Show>
 

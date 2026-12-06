@@ -6,6 +6,7 @@
   "scripts": {
     "lint": "node scripts/lint-anticheat.mjs && oxlint . --type-aware --type-check",
     "lint-anticheat": "node scripts/lint-anticheat.mjs",
+    "moderate": "tsx scripts/moderate.ts",
     "build": "npm run gen-docs && tsc --build",
     "watch": "tsc --build --watch",
     "clean": "tsc --build --clean",

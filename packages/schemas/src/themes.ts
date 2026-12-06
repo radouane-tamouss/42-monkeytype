@@ -3,6 +3,7 @@ import { customEnumErrorHandler } from "./util";
 
 export const ThemeNameSchema = z.enum(
   [
+    "42_dark",
     "8008",
     "80s_after_dark",
     "9009",

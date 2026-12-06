@@ -32,12 +32,24 @@ export async function signInFtUser(
   if (name !== undefined) await UserDAL.addUser(name, user.email, uid);
   // kept on the user document, where profiles and leaderboards read it
   const ftAvatar = await storePhoto(uid, photo, backendUrl);
-  await db
-    .collection("users")
-    .updateOne(
-      { uid },
-      ftAvatar === null ? { $unset: { ftAvatar: "" } } : { $set: { ftAvatar } },
-    );
+  const fields = {
+    ftAvatar,
+    ftCampus: user.campus,
+    ftPromo: user.promo,
+  };
+  const $set: Record<string, string> = {};
+  const $unset: Record<string, ""> = {};
+  for (const [key, value] of Object.entries(fields)) {
+    if (value === null) $unset[key] = "";
+    else $set[key] = value;
+  }
+  await db.collection("users").updateOne(
+    { uid },
+    {
+      ...(Object.keys($set).length > 0 && { $set }),
+      ...(Object.keys($unset).length > 0 && { $unset }),
+    },
+  );
   await FtProfilesDal.upsert(uid, user);
 
   // the claim marks tokens that came through 42, see the auth middleware

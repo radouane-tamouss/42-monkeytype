@@ -10,7 +10,6 @@ export const [getLastGeneratedApeKey, setLastGeneratedApeKey] = createSignal<
 
 export const AccountSettingsTabSchema = z.enum([
   "account",
-  "authentication",
   "blockedUsers",
   "apeKeys",
   "dangerZone",
@@ -22,7 +21,6 @@ export const accountSettingsTabs: Record<
   { icon: FaSolidIcon; text: string }
 > = {
   account: { text: "account", icon: "fa-user" },
-  authentication: { text: "authentication", icon: "fa-key" },
   blockedUsers: { text: "blocked users", icon: "fa-ban" },
   apeKeys: { text: "ape keys", icon: "fa-code" },
   dangerZone: { text: "danger zone", icon: "fa-exclamation-triangle" },

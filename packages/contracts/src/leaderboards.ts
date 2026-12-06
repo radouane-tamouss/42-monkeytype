@@ -33,6 +33,10 @@ const FriendsOnlyQuerySchema = z.object({
     .boolean()
     .optional()
     .describe("include only users from your friends list, defaults to false."),
+  ftScope: z
+    .enum(["campus", "promo"])
+    .optional()
+    .describe("include only students of your 42 campus, or your promo there."),
 });
 export type FriendsOnlyQuery = z.infer<typeof FriendsOnlyQuerySchema>;
 

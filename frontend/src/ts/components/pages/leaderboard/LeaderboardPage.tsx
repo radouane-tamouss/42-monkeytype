@@ -15,7 +15,11 @@ import {
 } from "../../../queries/leaderboards";
 import { getServerConfigurationQueryOptions } from "../../../queries/server-configuration";
 import { getUserData, updateLbMemory } from "../../../queries/user";
-import { pageSize, Selection } from "../../../states/leaderboard-selection";
+import {
+  isFiltered,
+  pageSize,
+  Selection,
+} from "../../../states/leaderboard-selection";
 import { cn } from "../../../utils/cn";
 import { scrollToTop } from "../../../utils/misc";
 import AsyncContent from "../../common/AsyncContent";
@@ -104,7 +108,7 @@ export function LeaderboardPage(): JSXElement {
    * the page that contains the user
    */
   const userPage = () => {
-    const userRank = getSelection().friendsOnly
+    const userRank = isFiltered(getSelection())
       ? rankQuery.data?.friendsRank
       : rankQuery.data?.rank;
     if (userRank === undefined) return undefined;
@@ -141,7 +145,7 @@ export function LeaderboardPage(): JSXElement {
       selection.type !== "allTime" ||
       selection.mode !== "time" ||
       selection.language !== "english" ||
-      selection.friendsOnly ||
+      isFiltered(selection) ||
       currentRank === undefined
     ) {
       return undefined;
@@ -211,7 +215,7 @@ export function LeaderboardPage(): JSXElement {
                 <UserRank
                   type={getSelection().type === "weekly" ? "xp" : "speed"}
                   data={rankQueryData()}
-                  friendsOnly={getSelection().friendsOnly}
+                  filtered={isFiltered(getSelection())}
                   total={entriesQueryData()?.count}
                   minWpm={minWpm()}
                   memoryDifference={getLbMemoryDifference(
@@ -268,7 +272,7 @@ export function LeaderboardPage(): JSXElement {
                 <Table
                   type={getSelection().type === "weekly" ? "xp" : "speed"}
                   entries={entriesQueryData()?.entries ?? []}
-                  friendsOnly={getSelection().friendsOnly}
+                  filtered={isFiltered(getSelection())}
                   scrollToUser={scrollToUser}
                 />
               </div>

@@ -31,7 +31,7 @@ export function Table(
   props: {
     type: "speed" | "xp";
     entries: TableEntry[];
-    friendsOnly: boolean;
+    filtered: boolean;
     hideHeader?: true;
   } & (
     | {
@@ -73,14 +73,14 @@ export function Table(
 
   const speedColumns = createMemo(() => {
     return getSpeedColumns({
-      friendsOnly: props.friendsOnly,
+      filtered: props.filtered,
       userOverride: props.userOverride,
       addHeader: props.userOverride !== undefined && bp().xl,
     });
   });
   const xpColumns = createMemo(() =>
     getXpColumns({
-      friendsOnly: props.friendsOnly,
+      filtered: props.filtered,
       userOverride: props.userOverride,
       addHeader: props.userOverride !== undefined && bp().xl,
     }),
@@ -130,18 +130,18 @@ const friendsRankColumn = () =>
       meta: {
         align: "center",
         headerMeta: {
-          "aria-label": "Friends rank",
+          "aria-label": "Rank among these players",
           "data-balloon-pos": "down",
         },
       },
     },
   );
 
-const rankColumn = (friendsOnly: boolean) =>
+const rankColumn = (filtered: boolean) =>
   createColumnHelper<DataTableFeatures, SpeedEntry | XpEntry>().accessor(
     "rank",
     {
-      header: () => <Fa icon={friendsOnly ? "fa-users" : "fa-hashtag"} />,
+      header: () => <Fa icon={filtered ? "fa-users" : "fa-hashtag"} />,
       cell: (info) =>
         info.getValue() === 1 ? <Fa icon="fa-crown" /> : info.getValue(),
       meta: {
@@ -165,15 +165,24 @@ const userColumn = ({
       header: "name",
       cell: (info) =>
         userOverride?.() ?? (
-          <User
-            avatarFallback="user-circle"
-            avatarColor="sub"
-            flagsColor="sub"
-            user={info.row.original}
-            isFriend={hasConnection(info.row.original.uid, "accepted")}
-            class="w-min text-[1em] [&_[data-ui-element=button]]:[--themable-button-text:var(--text-color)]"
-            linkToProfile={true}
-          />
+          <>
+            <User
+              avatarFallback="user-circle"
+              avatarColor="sub"
+              flagsColor="sub"
+              user={info.row.original}
+              isFriend={hasConnection(info.row.original.uid, "accepted")}
+              class="w-min text-[1em] [&_[data-ui-element=button]]:[--themable-button-text:var(--text-color)]"
+              linkToProfile={true}
+            />
+            <Show when={info.row.original.ftCampus}>
+              <div class="text-em-xs text-sub">
+                {[info.row.original.ftCampus, info.row.original.ftPromo]
+                  .filter(Boolean)
+                  .join(" · ")}
+              </div>
+            </Show>
+          </>
         ),
       meta: {
         cellMeta: () => ({ class: "w-full" }),
@@ -251,11 +260,11 @@ function defineResponsivePair<T extends RowData>() {
 }
 
 function getSpeedColumns({
-  friendsOnly,
+  filtered,
   userOverride,
   addHeader,
 }: {
-  friendsOnly: boolean;
+  filtered: boolean;
   userOverride?: Accessor<JSXElement>;
   addHeader?: boolean;
 }): DataTableColumnDef<SpeedEntry>[] {
@@ -263,7 +272,7 @@ function getSpeedColumns({
     .accessor;
   const columns = [
     friendsRankColumn() as DataTableColumnDef<SpeedEntry>,
-    rankColumn(friendsOnly) as DataTableColumnDef<SpeedEntry>,
+    rankColumn(filtered) as DataTableColumnDef<SpeedEntry>,
     userColumn({ userOverride }) as DataTableColumnDef<SpeedEntry>,
     ...defineResponsivePair<SpeedEntry>()({
       columns: [
@@ -323,8 +332,8 @@ function getSpeedColumns({
     }),
   ];
 
-  //remove first column if not friendsOnly
-  if (!friendsOnly) {
+  //remove first column if not filtered
+  if (!filtered) {
     columns.shift();
   }
 
@@ -333,11 +342,11 @@ function getSpeedColumns({
 }
 
 function getXpColumns({
-  friendsOnly,
+  filtered,
   userOverride,
   addHeader,
 }: {
-  friendsOnly: boolean;
+  filtered: boolean;
   userOverride?: Accessor<JSXElement>;
   addHeader?: boolean;
 }): DataTableColumnDef<XpEntry>[] {
@@ -345,7 +354,7 @@ function getXpColumns({
     .accessor;
   const columns = [
     friendsRankColumn() as DataTableColumnDef<XpEntry>,
-    rankColumn(friendsOnly) as DataTableColumnDef<XpEntry>,
+    rankColumn(filtered) as DataTableColumnDef<XpEntry>,
     userColumn({ userOverride }) as DataTableColumnDef<XpEntry>,
     ...defineResponsivePair<XpEntry>()({
       columns: [
@@ -399,8 +408,8 @@ function getXpColumns({
     }),
   ];
 
-  //remove first column if not friendsOnly
-  if (!friendsOnly) {
+  //remove first column if not filtered
+  if (!filtered) {
     columns.shift();
   }
 

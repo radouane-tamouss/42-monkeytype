@@ -275,21 +275,6 @@ describe("Config", () => {
       expect(miscTriggerResizeMock).not.toHaveBeenCalled();
     });
 
-    it("calls afterSet", () => {
-      //GIVEN
-      isDevEnvironmentMock.mockReturnValue(false);
-      replaceConfig({ ads: "off" });
-
-      //WHEN
-      Config.setConfig("ads", "sellout");
-
-      //THEN
-      expect(notificationAddMock).toHaveBeenCalledWith(
-        "Ad settings changed. Refreshing...",
-      );
-      expect(miscReloadAfterMock).toHaveBeenCalledWith(3);
-    });
-
     it("notifies once when a theme pick turns off custom theme and auto switch", () => {
       //GIVEN
       replaceConfig({ customTheme: true, autoSwitchTheme: true });

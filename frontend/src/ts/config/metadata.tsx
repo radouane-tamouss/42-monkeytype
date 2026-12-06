@@ -15,8 +15,6 @@ import { showNoticeNotification } from "../states/notifications";
 import { setRandomTheme } from "../theme/state";
 import { FaObject } from "../types/font-awesome";
 import { Validation } from "../types/validation";
-import { isDevEnvironment } from "../utils/env";
-import { reloadAfter } from "../utils/misc";
 import { capitalizeFirstLetter } from "../utils/strings";
 import { DeepReadonly } from "../utils/types";
 import { get as getTypingSpeedUnit } from "../utils/typing-speed-units";
@@ -1961,21 +1959,10 @@ const configMetadataEntries = {
     key: "ads",
     fa: { icon: "fa-ad" },
     changeRequiresRestart: false,
-    description: `You can disable or enable ads at any time. "Result" will show one ad on the result page, "on" will add floating vertical banners, and "sellout" will add multiple ads on every page.`,
+    // unused: this site has no ads, kept so saved configs stay valid
+    description: "This site has no ads.",
     group: "ads",
-    // dev: the slots show as placeholders, the ads integration loads no ad
-    // scripts
-    afterSet: ({ nosave }) => {
-      if (!nosave && !isDevEnvironment()) {
-        reloadAfter(3);
-        showNoticeNotification("Ad settings changed. Refreshing...");
-      }
-    },
-    commandline: {
-      subgroup: {
-        options: "fromSchema",
-      },
-    },
+    commandline: null,
   },
 } satisfies ConfigMetadataObject;
 

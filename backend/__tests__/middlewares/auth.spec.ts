@@ -9,6 +9,7 @@ import { ObjectId } from "mongodb";
 import { hashSync } from "bcrypt";
 import MonkeyError from "../../src/utils/error";
 import * as Misc from "../../src/utils/misc";
+import * as FtApi from "../../src/utils/ft-api";
 import crypto from "crypto";
 import {
   EndpointMetadata,
@@ -134,6 +135,49 @@ describe("middlewares/auth", () => {
       expect(prometheusIncrementAuthMock).toHaveBeenCalledWith("Bearer");
       expect(prometheusRecordAuthTimeMock).toHaveBeenCalledOnce();
     });
+    describe("fresh token with 42 sign in", () => {
+      const ftMock = vi.spyOn(FtApi, "isFtAuthEnabled");
+      const verifyMock = vi.mocked(AuthUtils.verifyIdToken);
+      // signed in at 0, token refreshed at 1000s
+      const ftToken = {
+        ...mockDecodedToken,
+        auth_time: 0,
+        iat: 1000,
+        ft42: true,
+      } as DecodedIdToken;
+
+      beforeEach(() => {
+        ftMock.mockReturnValue(true);
+        verifyMock.mockResolvedValue(ftToken);
+      });
+
+      afterEach(() => {
+        ftMock.mockReset();
+        verifyMock.mockResolvedValue(mockDecodedToken);
+      });
+
+      it("should allow a sign in from the last 5 minutes", async () => {
+        Date.now = vi.fn(() => 4 * 60 * 1000);
+
+        const result = await authenticate({}, { requireFreshToken: true });
+
+        expect(result.decodedToken?.uid).toBe(mockDecodedToken.uid);
+      });
+
+      it("should fail for an older sign in, even with a new token", async () => {
+        Date.now = vi.fn(() => 1000 * 1000);
+
+        await expect(async () =>
+          authenticate({}, { requireFreshToken: true }),
+        ).rejects.toMatchMonkeyError(
+          new MonkeyError(
+            401,
+            "Unauthorized\nStack: This endpoint requires a fresh token",
+          ),
+        );
+      });
+    });
+
     it("should allow the request if apeKey is supported", async () => {
       //WHEN
       const result = await authenticate(

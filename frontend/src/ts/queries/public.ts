@@ -1,14 +1,8 @@
-import { infiniteQueryOptions, queryOptions } from "@tanstack/solid-query";
-import { intervalToDuration } from "date-fns";
+import { queryOptions } from "@tanstack/solid-query";
 import Ape from "../ape";
-import {
-  getContributorsList,
-  getReleasesFromGitHub,
-  getSupportersList,
-} from "../utils/json-data";
+import { getContributorsList, getSupportersList } from "../utils/json-data";
 import { getNumberWithMagnitude, numberWithSpaces } from "../utils/numbers";
 import { baseKey } from "./utils/keys";
-import { format as dateFormat } from "date-fns/format";
 
 const queryKeys = {
   root: () => baseKey("public"),
@@ -16,7 +10,6 @@ const queryKeys = {
   supporters: () => [...queryKeys.root(), "supporters"],
   typingStats: () => [...queryKeys.root(), "typingStats"],
   speedHistogram: () => [...queryKeys.root(), "speedHistogram"],
-  versionHistory: () => [...queryKeys.root(), "versionHistory"],
 };
 
 //cache results for one hour
@@ -52,16 +45,6 @@ export const getSpeedHistogramQueryOptions = () =>
     queryKey: queryKeys.speedHistogram(),
     queryFn: fetchSpeedHistogram,
     staleTime,
-  });
-
-// oxlint-disable-next-line typescript/explicit-function-return-type
-export const getVersionHistoryQueryOptions = () =>
-  infiniteQueryOptions({
-    queryKey: queryKeys.versionHistory(),
-    queryFn: fetchVersionHistory,
-    staleTime,
-    getNextPageParam: (lastPage) => lastPage.nextCursor,
-    initialPageParam: 1,
   });
 
 async function fetchSpeedHistogram(): Promise<
@@ -124,6 +107,23 @@ type GroupDisplay = {
   subText: string;
 };
 
+/** The total in its biggest whole unit, a campus is far from typing for years. */
+export function getLargestTimeUnit(seconds: number): {
+  text: string;
+  subText: string;
+} {
+  const units = [
+    ["year", 365 * 24 * 3600],
+    ["day", 24 * 3600],
+    ["hour", 3600],
+    ["minute", 60],
+    ["second", 1],
+  ] as const;
+  const [unit, size] = units.find(([, size]) => seconds >= size) ?? units[4];
+  const count = Math.floor(seconds / size);
+  return { text: count.toString(), subText: count === 1 ? unit : `${unit}s` };
+}
+
 async function fetchTypingStats(): Promise<{
   timeTyping: GroupDisplay;
   testsStarted: GroupDisplay;
@@ -137,18 +137,13 @@ async function fetchTypingStats(): Promise<{
   const data = response.body.data;
 
   const typingSecondsRounded = Math.round(data.timeTyping);
-  const typingDuration = intervalToDuration({
-    start: 0,
-    end: typingSecondsRounded * 1000,
-  });
   const startedWithMagnitude = getNumberWithMagnitude(data.testsStarted);
   const completedWithMagnitude = getNumberWithMagnitude(data.testsCompleted);
 
   const result = {
     timeTyping: {
       label: `${numberWithSpaces(Math.round(typingSecondsRounded / 3600))} hours`,
-      text: typingDuration.years?.toString() ?? "",
-      subText: "years",
+      ...getLargestTimeUnit(typingSecondsRounded),
     },
     testsStarted: {
       label: `${numberWithSpaces(data.testsStarted)} tests`,
@@ -168,44 +163,4 @@ async function fetchTypingStats(): Promise<{
     },
   };
   return result;
-}
-
-async function fetchVersionHistory(options: { pageParam: number }): Promise<{
-  nextCursor: number | undefined;
-  releases: { name: string; publishedAt: string; bodyHTML: string }[];
-}> {
-  const releases = await getReleasesFromGitHub({ page: options.pageParam });
-  const data = [];
-  for (const release of releases) {
-    if (release.draft || release.prerelease) continue;
-
-    let body = release.body;
-
-    body = body.replace(/\r\n/g, "<br>");
-    //replace ### title with h3 title h3
-    body = body.replace(
-      /### (.*?)<br>/g,
-      '<h3 class="text-sub mb-2 text-xl">$1</h3>',
-    );
-    body = body.replace(/<\/h3><br>/gi, "</h3>");
-    //remove - at the start of a line
-    body = body.replace(/^- /gm, "");
-    //replace **bold** with bold
-    body = body.replace(/\*\*(.*?)\*\*/g, "<b>$1</b>");
-    //replace links with a tags
-    body = body.replace(
-      /\[(.*?)\]\((.*?)\)/g,
-      '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>',
-    );
-
-    data.push({
-      name: release.name,
-      publishedAt: dateFormat(new Date(release.published_at), "dd MMM yyyy"),
-      bodyHTML: body,
-    });
-  }
-  return {
-    nextCursor: data.length > 0 ? options.pageParam + 1 : undefined,
-    releases: data,
-  };
 }

@@ -6,7 +6,6 @@ import { RankAndCount } from "@monkeytype/schemas/users";
 import { roundTo2 } from "@monkeytype/util/numbers";
 import { animate, AnimationParams } from "animejs";
 import { ElementWithUtils } from "./dom";
-import { isDevEnvironment } from "./env";
 
 export function whorf(speed: number, wordlen: number): number {
   return Math.min(
@@ -426,12 +425,10 @@ export function reloadAfter(seconds: number): void {
 }
 
 export function updateTitle(title?: string): void {
-  const local = isDevEnvironment() ? "localhost - " : "";
-
   if (title === undefined || title === "") {
-    document.title = `${local}Monkeytype | A minimalistic, customizable typing test`;
+    document.title = "42 Monkeytype | Typing test for 42 students";
   } else {
-    document.title = local + title;
+    document.title = title;
   }
 }
 

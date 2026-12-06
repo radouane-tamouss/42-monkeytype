@@ -5,10 +5,6 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 vi.mock("../../../../src/ts/theme", () => ({
   randomizeTheme: vi.fn(),
 }));
-// uses matchMedia on import, which jsdom lacks
-vi.mock("../../../../src/ts/integrations/ads", () => ({
-  destroyResultAds: vi.fn(),
-}));
 // funbox functions pull in test state, which fetches keyboard layouts on load
 vi.mock("../../../../src/ts/utils/json-data", async (importOriginal) => ({
   ...(await importOriginal()),

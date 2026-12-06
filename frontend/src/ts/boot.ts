@@ -1,15 +1,11 @@
 import * as ServerConfiguration from "./ape/server-configuration";
 import { loadFromLocalStorage } from "./config/lifecycle";
-import * as Cookies from "./cookies";
-import * as MerchBanner from "./elements/merch-banner";
 import * as Psa from "./elements/psa";
 import { startAuth } from "./auth/actions";
 import { firebaseAuthProvider } from "./auth/providers/firebase";
 import { initConnection } from "./states/connection";
-import { setAppReady, setVersion } from "./states/core";
-import { showModal } from "./states/modals";
+import { setAppReady } from "./states/core";
 import { isDevEnvironment } from "./utils/env";
-import { fetchLatestVersion } from "./utils/version";
 
 /** App startup work that doesn't touch the DOM: starts the config load and
  * auth, then waits for both before the app is ready. Call once, right after
@@ -20,25 +16,11 @@ export async function boot(): Promise<void> {
   Psa.init();
 
   const configLoaded = loadFromLocalStorage();
-  void fetchLatestVersion().then((data) => {
-    if (data === null) return;
-    setVersion(data);
-  });
 
   const authStarted = startAuth(firebaseAuthProvider);
-  const accepted = Cookies.getAcceptedCookies();
-  if (accepted === null) {
-    showModal("Cookies");
-  }
 
   await configLoaded;
   await authStarted;
-
-  if (accepted !== null) {
-    Cookies.activateWhatsAccepted();
-  }
-
-  MerchBanner.showIfNotClosedBefore();
 
   setAppReady(true);
 

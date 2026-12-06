@@ -5,6 +5,7 @@ import * as ResultDal from "../../../src/dal/result";
 import * as UserDal from "../../../src/dal/user";
 import * as PublicDal from "../../../src/dal/public";
 import * as LogsDal from "../../../src/dal/logs";
+import * as Anticheat from "../../../src/anticheat";
 import { ObjectId } from "mongodb";
 import { mockAuthenticateWithApeKey } from "../../__testData__/auth";
 import { enableRateLimitExpects } from "../../__testData__/rate-limit";
@@ -562,6 +563,12 @@ describe("result controller test", () => {
     beforeEach(async () => {
       await enableResultsSaving(true);
       await enableUsersXpGain(true);
+      await disableSubmissionChecks();
+      // the made up results here aren't what is under test
+      vi.spyOn(Anticheat, "validateResult").mockReturnValue({
+        pass: true,
+        logs: [],
+      });
 
       [
         userGetMock,
@@ -604,10 +611,9 @@ describe("result controller test", () => {
       expect(body.data).toEqual({
         isPb: true,
         tagPbs: [],
-        xp: 0,
+        xp: 77,
         dailyXpBonus: false,
         xpBreakdown: {
-          configMultiplier: 0,
           accPenalty: 28,
           base: 20,
           incomplete: 5,
@@ -657,7 +663,7 @@ describe("result controller test", () => {
         4,
         15.1 + 2 - 5, //duration + incompleteTestSeconds-afk
       );
-      expect(userIncrementXpMock).toHaveBeenCalledWith(uid, 0);
+      expect(userIncrementXpMock).toHaveBeenCalledWith(uid, 77);
       expect(userUpdateTypingStatsMock).toHaveBeenCalledWith(
         uid,
         4,
@@ -962,6 +968,15 @@ async function acceptApeKeys(enabled: boolean): Promise<void> {
 async function enableResultsSaving(enabled: boolean): Promise<void> {
   const mockConfig = await configuration;
   mockConfig.results = { ...mockConfig.results, savingEnabled: enabled };
+
+  vi.spyOn(Configuration, "getCachedConfiguration").mockResolvedValue(
+    mockConfig,
+  );
+}
+async function disableSubmissionChecks(): Promise<void> {
+  const mockConfig = await configuration;
+  mockConfig.results = { ...mockConfig.results, objectHashCheckEnabled: false };
+  mockConfig.users.lastHashesCheck = { enabled: false, maxHashes: 0 };
 
   vi.spyOn(Configuration, "getCachedConfiguration").mockResolvedValue(
     mockConfig,
