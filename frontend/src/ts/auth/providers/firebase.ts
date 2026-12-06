@@ -77,9 +77,12 @@ export const firebaseAuthProvider: AuthProvider = {
     try {
       Auth = getAuth(await getFirebaseApp());
 
+      // 42: sign in with 42 has no "remember me" box, so stay signed in unless
+      // the browser explicitly chose otherwise. Session persistence signed the
+      // student out when the tab closed
       const rememberMe =
-        window.localStorage.getItem("firebasePersistence") === "LOCAL";
-      await setPersistence(rememberMe, false);
+        window.localStorage.getItem("firebasePersistence") !== "SESSION";
+      await setPersistence(rememberMe, true);
       await finishFtLogin(Auth);
 
       onAuthStateChanged(Auth, (user) => {
