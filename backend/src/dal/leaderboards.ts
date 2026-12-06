@@ -226,16 +226,27 @@ export async function update(
           },
         },
       },
+      // 42: no server side javascript, free database hosts don't run it
+      // $documentNumber sorts by one field only, objects compare key by key
       {
-        $sort: {
-          [`${key}.wpm`]: -1,
-          [`${key}.acc`]: -1,
-          [`${key}.timestamp`]: -1,
+        $addFields: {
+          sortKey: {
+            wpm: `$${key}.wpm`,
+            acc: `$${key}.acc`,
+            timestamp: `$${key}.timestamp`,
+          },
+        },
+      },
+      {
+        $setWindowFields: {
+          sortBy: { sortKey: -1 },
+          output: { rank: { $documentNumber: {} } },
         },
       },
       {
         $project: {
           _id: 0,
+          rank: 1,
           [`${key}.wpm`]: 1,
           [`${key}.acc`]: 1,
           [`${key}.raw`]: 1,
@@ -265,24 +276,36 @@ export async function update(
           [`${key}.consistency`]: {
             $ifNull: [`$${key}.consistency`, "$$REMOVE"],
           },
-          calculated: {
-            $function: {
-              lang: "js",
-              args: [
-                "$premium.expirationTimestamp",
-                "$$NOW",
-                "$inventory.badges",
-              ],
-              body: `function(expiration, currentTime, badges) { 
-                        try {row_number+= 1;} catch (e) {row_number= 1;} 
-                        var badgeId = undefined;
-                        if(badges)for(let i=0; i<badges.length; i++){
-                            if(badges[i].selected){ badgeId = badges[i].id; break}
-                        }
-                        var isPremium = expiration !== undefined && (expiration === -1 || new Date(expiration)>currentTime) || undefined;
-                        return {rank:row_number,badgeId, isPremium};
-                      }`,
+          "calculated.rank": "$rank",
+          "calculated.badgeId": {
+            $let: {
+              vars: {
+                selected: {
+                  $first: {
+                    $filter: {
+                      input: { $ifNull: ["$inventory.badges", []] },
+                      as: "badge",
+                      cond: { $eq: ["$$badge.selected", true] },
+                    },
+                  },
+                },
+              },
+              in: { $ifNull: ["$$selected.id", "$$REMOVE"] },
             },
+          },
+          "calculated.isPremium": {
+            $cond: [
+              {
+                $or: [
+                  { $eq: ["$premium.expirationTimestamp", -1] },
+                  {
+                    $gt: ["$premium.expirationTimestamp", { $toLong: "$$NOW" }],
+                  },
+                ],
+              },
+              true,
+              "$$REMOVE",
+            ],
           },
         },
       },

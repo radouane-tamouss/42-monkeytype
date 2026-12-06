@@ -5,10 +5,10 @@ import MonkeyError from "../utils/error";
 import path from "path";
 import { isDevEnvironment } from "../utils/misc";
 
-const SERVICE_ACCOUNT_PATH = path.join(
-  __dirname,
-  "../../src/credentials/serviceAccountKey.json",
-);
+// 42: hosts that mount secret files elsewhere set the variable
+const SERVICE_ACCOUNT_PATH =
+  process.env["FIREBASE_SERVICE_ACCOUNT_PATH"] ??
+  path.join(__dirname, "../../src/credentials/serviceAccountKey.json");
 
 export function init(): void {
   if (!existsSync(SERVICE_ACCOUNT_PATH)) {

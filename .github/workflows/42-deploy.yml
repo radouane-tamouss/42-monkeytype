@@ -1,0 +1,51 @@
+name: 42 deploy
+
+# publishes the frontend. Render builds the backend itself, see docker/42/README.md
+
+permissions:
+  contents: read
+
+on:
+  push:
+    branches: [42-edition]
+  workflow_dispatch:
+
+concurrency:
+  group: 42-deploy
+  cancel-in-progress: true
+
+jobs:
+  frontend:
+    if: vars.BACKEND_URL != ''
+    runs-on: ubuntu-latest
+    env:
+      BACKEND_URL: ${{ vars.BACKEND_URL }}
+      RECAPTCHA_SITE_KEY: ${{ vars.RECAPTCHA_SITE_KEY }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24.22.1
+      - run: npm i -g pnpm@11.21.0
+      - run: pnpm i --frozen-lockfile
+      - name: Write the Firebase web config
+        env:
+          # the web config is public, it ships in the frontend
+          FIREBASE_CONFIG: ${{ vars.FIREBASE_CONFIG }}
+        run: |
+          node -e '
+            const config = JSON.parse(process.env.FIREBASE_CONFIG);
+            const file = `export const firebaseConfig = ${JSON.stringify(config)};\n`;
+            for (const name of ["firebase-config", "firebase-config-live"]) {
+              require("fs").writeFileSync(`frontend/src/ts/constants/${name}.ts`, file);
+            }
+          '
+      - run: pnpm turbo run build --filter @monkeytype/frontend
+      - name: Publish to Vercel
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ vars.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ vars.VERCEL_PROJECT_ID }}
+        run: |
+          cp docker/42/vercel.json frontend/dist/vercel.json
+          npx --yes vercel@68 deploy frontend/dist --prod --yes --token "$VERCEL_TOKEN"
