@@ -183,13 +183,15 @@ async function runRouteLoadingStep(
 }
 
 function signedInOnly(auth: RouterAuth): void {
-  if (!auth.isAvailable()) redirect({ to: "/", throw: true });
-  if (!auth.isSignedIn()) redirect({ to: "/login", throw: true });
+  if (!auth.isAvailable() || !auth.isSignedIn()) {
+    redirect({ to: "/login", throw: true });
+  }
 }
 
 function signedOutOnly(auth: RouterAuth): void {
-  if (!auth.isAvailable()) redirect({ to: "/", throw: true });
-  if (auth.isSignedIn()) redirect({ to: "/account", throw: true });
+  if (auth.isAvailable() && auth.isSignedIn()) {
+    redirect({ to: "/", throw: true });
+  }
 }
 
 // each route renders its page, the page switcher fades between them
@@ -220,7 +222,8 @@ const test = createRoute({
   // shared links (test settings, custom theme, challenge) and the discord
   // oauth redirect: applied once the user data is in, then dropped from the
   // url so a reload or sign in doesn't apply them again
-  beforeLoad: ({ location, preload }) => {
+  beforeLoad: ({ context, location, preload }) => {
+    signedInOnly(context.auth);
     if (preload) return;
     const rest = applyUrlActions(location);
     if (rest === undefined) return;

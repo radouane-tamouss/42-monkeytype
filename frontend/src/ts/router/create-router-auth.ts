@@ -13,7 +13,7 @@ import { promiseWithResolvers } from "../utils/misc";
 
 /** What routes need to know about auth. Made by createRouterAuth. */
 export type RouterAuth = {
-  /** False when auth failed to load - guarded pages send users to the test page. */
+  /** False when the auth provider failed to initialize. */
   isAvailable: () => boolean;
   isSignedIn: () => boolean;
   /** Resolves once the first auth state is known. */

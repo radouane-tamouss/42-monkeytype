@@ -11,8 +11,8 @@ export function LoginPage(): JSXElement {
         <FtMark class="h-16 text-main" />
         <div class="text-2xl text-text">42 students only</div>
         <div class="text-sub">
-          Sign in with your intra account to save results and join the
-          leaderboards.
+          Sign in with your 42 Intra account to start typing, save results, and
+          join the leaderboards.
         </div>
         <Button
           text="sign in with 42"

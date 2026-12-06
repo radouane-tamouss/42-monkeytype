@@ -86,7 +86,7 @@ describe("app shell routing", () => {
   });
 
   describe("guards", () => {
-    it.each(["/account", "/account-settings", "/friends"])(
+    it.each(["/", "/account", "/account-settings", "/friends"])(
       "redirects a signed out user from %s to login",
       async (url) => {
         const app = renderApp({ url, auth: "signedOut" });
@@ -97,11 +97,12 @@ describe("app shell routing", () => {
       },
     );
 
-    it("redirects a signed in user from login to account", async () => {
+    it("redirects a signed in user from login to the typing test", async () => {
       const app = renderApp({ url: "/login", auth: "signedIn" });
       await app.settle();
 
-      expect(app.url()).toBe("/account");
+      expect(app.url()).toBe("/");
+      expect(app.shownPage()).toBe("test");
     });
 
     it("lets a signed in user open account settings", async () => {
@@ -112,13 +113,16 @@ describe("app shell routing", () => {
       expect(app.shownPage()).toBe("accountSettings");
     });
 
-    it("sends guarded pages to the test page when auth is unavailable", async () => {
-      const app = renderApp({ url: "/friends", authAvailable: false });
-      await app.settle();
+    it.each(["/", "/friends"])(
+      "sends %s to login when auth is unavailable",
+      async (url) => {
+        const app = renderApp({ url, authAvailable: false });
+        await app.settle();
 
-      expect(app.url()).toBe("/");
-      expect(app.shownPage()).toBe("test");
-    });
+        expect(app.url()).toBe("/login");
+        expect(app.shownPage()).toBe("login");
+      },
+    );
 
     it("waits for the first auth state before redirecting on a refresh", async () => {
       const app = renderApp({ url: "/account-settings", auth: "pending" });
@@ -145,14 +149,15 @@ describe("app shell routing", () => {
       expect(app.shownPage()).toBe("accountSettings");
     });
 
-    it("redirects to account when the user signs in on login", async () => {
+    it("opens the typing test when the user signs in on login", async () => {
       const app = renderApp({ url: "/login", auth: "signedOut" });
       await app.settle();
 
       app.auth.signIn();
       await app.settle();
 
-      expect(app.url()).toBe("/account");
+      expect(app.url()).toBe("/");
+      expect(app.shownPage()).toBe("test");
     });
 
     it("redirects to login when the user signs out on a guarded page", async () => {
@@ -369,7 +374,7 @@ describe("app shell routing", () => {
       async ({ page, url, keys }) => {
         const responses = keys.map(slowResponse);
         const app = renderApp({
-          url: "/",
+          url: "/about",
           queryResponses: responses.map(({ response }) => response),
         });
         await app.settle();
@@ -646,20 +651,19 @@ describe("app shell routing", () => {
       expect(app.shownPage()).toBe("login");
     });
 
-    it("redirects from login to account when the user signs in, the bar showing the download", async () => {
+    it("redirects from login to the typing test when the user signs in, the bar showing the download", async () => {
       const userData = deferred();
-      const app = renderApp({ url: "/login", results: "pending" });
+      const app = renderApp({ url: "/login" });
       await app.settle();
 
       app.auth.signIn({ userData: userData.promise });
       await app.settle({ waitForRouter: false });
       expect(app.loadingIndicator()).toBe("bar");
       userData.resolve();
-      app.blockingData.loadResults();
       await app.settle();
 
-      expect(app.url()).toBe("/account");
-      expect(app.shownPage()).toBe("account");
+      expect(app.url()).toBe("/");
+      expect(app.shownPage()).toBe("test");
     });
   });
 
@@ -1002,6 +1006,7 @@ describe("app shell routing", () => {
       const serverConfiguration = deferred<unknown>();
       const app = renderApp({
         url: "/",
+        auth: "signedIn",
         queryResponses: [
           [serverConfigurationKey, async () => serverConfiguration.promise],
         ],
@@ -1020,24 +1025,23 @@ describe("app shell routing", () => {
       expect(app.pagesInDom()).toEqual(["test"]);
     });
 
-    it("keeps the test running when the test page reloads in place", async () => {
-      const app = renderApp({ url: "/", auth: "signedOut" });
+    it("ends a running test when the user signs out", async () => {
+      const app = renderApp({ url: "/", auth: "signedIn" });
       await app.settle();
       app.test.start();
 
-      app.auth.signIn();
+      app.auth.signOut();
       await app.settle();
 
-      expect(app.shownPage()).toBe("test");
-      expect(app.test.isRunning()).toBe(true);
+      expect(app.shownPage()).toBe("login");
+      expect(app.test.isRunning()).toBe(false);
     });
 
     it("starts a test when typing while the test page reloads in place", async () => {
-      const app = renderApp({ url: "/", auth: "signedOut" });
+      const app = renderApp({ url: "/", auth: "signedIn" });
       await app.settle();
 
-      // signing in reloads the test page's routes
-      app.auth.signIn();
+      void app.router.invalidate();
       expect(app.router.state.status).toBe("pending");
       app.test.type();
 
@@ -1045,7 +1049,7 @@ describe("app shell routing", () => {
     });
 
     it("starts no test when typing while leaving the test page", async () => {
-      const app = renderApp({ url: "/" });
+      const app = renderApp({ url: "/", auth: "signedIn" });
       await app.settle();
 
       void app.navigate({ to: "/about" });
@@ -1059,7 +1063,7 @@ describe("app shell routing", () => {
       ["the test is restarting", "setRestarting"],
       ["the result is pending", "setResultPending"],
     ] as const)("blocks navigation while %s", async (_, busy) => {
-      const app = renderApp({ url: "/" });
+      const app = renderApp({ url: "/", auth: "signedIn" });
       await app.settle();
       app.test[busy](true);
 
@@ -1073,7 +1077,7 @@ describe("app shell routing", () => {
 
     it("blocks navigation during a test with the no quit funbox, with a notice", async () => {
       __testing.clearNotificationHistory();
-      const app = renderApp({ url: "/" });
+      const app = renderApp({ url: "/", auth: "signedIn" });
       await app.settle();
       app.test.enableNoQuit();
       app.test.start();
@@ -1091,7 +1095,7 @@ describe("app shell routing", () => {
     });
 
     it("lets a test with the no quit funbox be left once it ended", async () => {
-      const app = renderApp({ url: "/" });
+      const app = renderApp({ url: "/", auth: "signedIn" });
       await app.settle();
       app.test.enableNoQuit();
 
@@ -1104,7 +1108,10 @@ describe("app shell routing", () => {
 
   it("applies url actions on the test page and drops them from the url", async () => {
     __testing.clearNotificationHistory();
-    const app = renderApp({ url: "/?challenge=nope&foo=1#top" });
+    const app = renderApp({
+      url: "/?challenge=nope&foo=1#top",
+      auth: "signedIn",
+    });
     await app.settle();
 
     expect(app.url()).toBe("/?foo=1#top");
@@ -1116,7 +1123,10 @@ describe("app shell routing", () => {
 
   it("applies url actions after the /verify redirect", async () => {
     __testing.clearNotificationHistory();
-    const app = renderApp({ url: "/verify?challenge=nope#top" });
+    const app = renderApp({
+      url: "/verify?challenge=nope#top",
+      auth: "signedIn",
+    });
     await app.settle();
 
     expect(app.url()).toBe("/#top");
@@ -1154,6 +1164,7 @@ describe("app shell routing", () => {
       async (path) => {
         const app = renderApp({
           url: `${path}?foo=1#access_token=a&token_type=b&state=c`,
+          auth: "signedIn",
         });
         await app.settle();
 
@@ -1166,7 +1177,10 @@ describe("app shell routing", () => {
   });
 
   it("redirects /verify to / keeping search and hash", async () => {
-    const app = renderApp({ url: "/verify?mode=verifyEmail&oobCode=abc#top" });
+    const app = renderApp({
+      url: "/verify?mode=verifyEmail&oobCode=abc#top",
+      auth: "signedIn",
+    });
     await app.settle();
 
     expect(app.url()).toBe("/?mode=verifyEmail&oobCode=abc#top");
