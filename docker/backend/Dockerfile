@@ -13,7 +13,8 @@ RUN npm i -g pnpm@11.21.0 && \
     npm run build
 
 #deploy (install all non-dev dependencies in a single node_module folder)
-RUN pnpm deploy --legacy --filter backend --prod /prod/backend
+#hoisted copies the workspace packages in, otherwise they stay links into /app
+RUN pnpm_config_node_linker=hoisted pnpm deploy --legacy --filter backend --prod /prod/backend
 
 #---------------------------------
 
