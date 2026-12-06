@@ -102,10 +102,13 @@ export function Nav(): JSXElement {
           icon: "fa-crown",
           fixedWidth: true,
         }}
+        text="leaderboard"
         dataset={{
           "data-nav-item": "leaderboards",
         }}
-        class={buttonClass()}
+        class={cn("[--themable-button-text:var(--main-color)]", {
+          "opacity-(--nav-focus-opacity)": isFocusMode(),
+        })}
         to="/leaderboards"
       />
       <Button
