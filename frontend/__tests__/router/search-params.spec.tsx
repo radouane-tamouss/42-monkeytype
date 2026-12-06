@@ -33,6 +33,7 @@ function renderWithProbe<T>(
 ): Probe<T> {
   let hook: T | undefined;
   const app = renderApp({
+    auth: "signedIn",
     queryData: [[serverConfigurationKey, {}]],
     ...options,
     pageContent: {
@@ -217,6 +218,7 @@ describe("search params", () => {
       let leaderboard: LeaderboardSearch | undefined;
       const app = renderApp({
         url: "/leaderboards?type=allTime&mode=time&mode2=15&language=english&page=1",
+        auth: "signedIn",
         queryData: [
           [serverConfigurationKey, {}],
           [entriesKey(0), { count: 500, entries: [] }],

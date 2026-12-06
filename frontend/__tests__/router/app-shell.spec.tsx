@@ -149,6 +149,17 @@ describe("app shell routing", () => {
       expect(app.shownPage()).toBe("accountSettings");
     });
 
+    it.each(["/leaderboards", "/profile", "/profile/bob"])(
+      "sends signed out visitors from %s to login",
+      async (url) => {
+        const app = renderApp({ url, auth: "signedOut" });
+        await app.settle();
+
+        expect(app.url()).toBe("/login");
+        expect(app.shownPage()).toBe("login");
+      },
+    );
+
     it("opens the typing test when the user signs in on login", async () => {
       const app = renderApp({ url: "/login", auth: "signedOut" });
       await app.settle();
@@ -203,6 +214,7 @@ describe("app shell routing", () => {
     it("shows leaderboards straight away with a cached server configuration", async () => {
       const app = renderApp({
         url: "/about",
+        auth: "signedIn",
         queryData: [[serverConfigurationKey, {}]],
       });
       await app.settle();
@@ -375,6 +387,7 @@ describe("app shell routing", () => {
         const responses = keys.map(slowResponse);
         const app = renderApp({
           url: "/about",
+          auth: page === "login" ? "signedOut" : "signedIn",
           queryResponses: responses.map(({ response }) => response),
         });
         await app.settle();
@@ -391,6 +404,7 @@ describe("app shell routing", () => {
       const configuration = slowResponse(serverConfigurationKey);
       const app = renderApp({
         url: "/leaderboards",
+        auth: "signedIn",
         queryResponses: [configuration.response],
       });
       await app.settle();
@@ -670,11 +684,11 @@ describe("app shell routing", () => {
   // the fades themselves: see the AnimePresence tests
   describe("page swap", () => {
     it("ends on the last page after quick navigations", async () => {
-      const app = renderApp({ url: "/about" });
+      const app = renderApp({ url: "/about", auth: "signedIn" });
       await app.settle();
 
       await app.navigate({ to: "/settings" });
-      await app.navigate({ to: "/login" });
+      await app.navigate({ to: "/about" });
       await app.navigate({ to: "/profile" });
       await app.settle();
 
@@ -994,7 +1008,7 @@ describe("app shell routing", () => {
     });
 
     it("shows the profile page for a profile that doesn't exist", async () => {
-      const app = renderApp({ url: "/profile/nobody" });
+      const app = renderApp({ url: "/profile/nobody", auth: "signedIn" });
       await app.settle();
 
       expect(app.shownPage()).toBe("profile");
@@ -1413,6 +1427,7 @@ describe("app shell routing", () => {
       };
       const app = renderApp({
         url: "/profile/alice",
+        auth: "signedIn",
         queryResponses: [
           [getUserProfile("alice").queryKey, notFound],
           [getUserProfile("bob").queryKey, notFound],

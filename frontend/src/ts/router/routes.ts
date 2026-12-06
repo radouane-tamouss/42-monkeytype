@@ -256,7 +256,8 @@ const leaderboards = createRoute({
     ftScope: search.ftScope,
     page: search.page,
   }),
-  beforeLoad: ({ search }) => {
+  beforeLoad: ({ context, search }) => {
+    signedInOnly(context.auth);
     const missing = getMissingLeaderboardSearch(search);
     if (missing !== undefined) {
       redirect({
@@ -367,6 +368,7 @@ const profileSearch = createRoute({
   path: "/profile",
   staticData: { page: "profileSearch" },
   component: createRouterPage(ProfileSearchPage),
+  beforeLoad: ({ context }) => signedInOnly(context.auth),
 });
 
 const profile = createRoute({
@@ -374,6 +376,7 @@ const profile = createRoute({
   path: "/profile/$uidOrName",
   staticData: { page: "profile" },
   component: createRouterPage(ProfilePage),
+  beforeLoad: ({ context }) => signedInOnly(context.auth),
   // background data: start the fetch, the page shows its section loaders
   loader: ({ context: { queryClient }, params }) => {
     void queryClient.query(getUserProfile(params.uidOrName)).catch(noop);
