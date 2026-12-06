@@ -1,4 +1,7 @@
-# 42 Monkeytype
+![42 Monkeytype](./frontend/static/images/githubbanner42.png)
+<br />
+
+# About
 
 A typing test for 42 students: sign in with your 42 account and compete with your
 campus and promo.
