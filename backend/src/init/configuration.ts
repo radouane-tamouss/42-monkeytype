@@ -49,6 +49,8 @@ function mergeConfigurations(
   }
 
   merge(baseConfiguration, liveConfiguration);
+  // Keep the field for older clients, including when MongoDB has a saved minimum.
+  baseConfiguration.leaderboards.minTimeTyping = 0;
 }
 
 let configuration = BASE_CONFIGURATION;

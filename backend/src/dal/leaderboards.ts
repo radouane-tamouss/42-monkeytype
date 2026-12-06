@@ -3,10 +3,6 @@ import Logger from "../utils/logger";
 import { performance } from "perf_hooks";
 import { setLeaderboard } from "../utils/prometheus";
 import { isDevEnvironment, omit } from "../utils/misc";
-import {
-  getCachedConfiguration,
-  getLiveConfiguration,
-} from "../init/configuration";
 
 import { addLog } from "./logs";
 import { Collection, Document, ObjectId } from "mongodb";
@@ -197,8 +193,6 @@ export async function update(
 }> {
   const key = `lbPersonalBests.${mode}.${mode2}.${language}`;
   const lbCollectionName = getCollectionName({ language, mode, mode2 });
-  const minTimeTyping = (await getCachedConfiguration(true)).leaderboards
-    .minTimeTyping;
   const lb = db.collection<DBUser>("users").aggregate<LeaderboardEntry>(
     [
       {
@@ -220,9 +214,6 @@ export async function update(
           },
           needsToChangeName: {
             $ne: true,
-          },
-          timeTyping: {
-            $gt: isDevEnvironment() ? 0 : minTimeTyping,
           },
         },
       },
@@ -394,11 +385,7 @@ export async function update(
   };
 }
 
-async function createIndex(
-  key: string,
-  minTimeTyping: number,
-  dropIfMismatch = true,
-): Promise<void> {
+async function createIndex(key: string, dropIfMismatch = true): Promise<void> {
   const index = {
     [`${key}.wpm`]: -1,
     [`${key}.acc`]: -1,
@@ -408,6 +395,7 @@ async function createIndex(
     banned: 1,
     lbOptOut: 1,
     needsToChangeName: 1,
+    // Keep the key pattern so startup replaces the old partial index in place.
     timeTyping: 1,
     uid: 1,
     name: 1,
@@ -423,9 +411,6 @@ async function createIndex(
     partialFilterExpression: {
       [`${key}.wpm`]: {
         $gt: 0,
-      },
-      timeTyping: {
-        $gt: minTimeTyping,
       },
     },
   };
@@ -447,7 +432,7 @@ async function createIndex(
 
       if (existingIndex !== undefined && existingIndex !== null) {
         await getUsersCollection().dropIndex(existingIndex);
-        return createIndex(key, minTimeTyping, false);
+        return createIndex(key, false);
       } else {
         throw e;
       }
@@ -456,10 +441,8 @@ async function createIndex(
 }
 
 export async function createIndicies(): Promise<void> {
-  const minTimeTyping = (await getLiveConfiguration()).leaderboards
-    .minTimeTyping;
-  await createIndex("lbPersonalBests.time.15.english", minTimeTyping);
-  await createIndex("lbPersonalBests.time.60.english", minTimeTyping);
+  await createIndex("lbPersonalBests.time.15.english");
+  await createIndex("lbPersonalBests.time.60.english");
 
   if (isDevEnvironment()) {
     Logger.info("Updating leaderboards in dev mode...");

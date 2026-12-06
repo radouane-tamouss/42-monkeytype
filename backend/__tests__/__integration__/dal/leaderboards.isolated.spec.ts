@@ -19,14 +19,15 @@ describe("LeaderboardsDal", () => {
     await DB.collection("users").deleteMany({});
   });
   describe("update", () => {
-    it("should ignore unapplicable users on leaderboard", async () => {
+    it("ranks a valid personal best without a minimum typing time", async () => {
       //GIVEN
       const lbPersonalBests = lbBests(pb(100), pb(90));
-      const applicableUser = await createUser(lbPersonalBests);
+      const applicableUser = await createUser(lbPersonalBests, {
+        timeTyping: 0,
+      });
       await createUser(lbPersonalBests, { banned: true });
       await createUser(lbPersonalBests, { lbOptOut: true });
       await createUser(lbPersonalBests, { needsToChangeName: true });
-      await createUser(lbPersonalBests, { timeTyping: 0 });
       await createUser(lbBests(pb(0, 90, 1)));
       await createUser(lbBests(pb(60, 0, 1)));
       await createUser(lbBests(pb(60, 90, 0)));

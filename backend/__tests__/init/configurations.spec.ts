@@ -10,6 +10,7 @@ describe("configurations", () => {
       //GIVEN
       const baseConfig: Configuration = {
         maintenance: false,
+        leaderboards: { minTimeTyping: 0 },
         dev: {
           responseSlowdownMs: 5,
         },
@@ -23,6 +24,9 @@ describe("configurations", () => {
       } as any;
       const liveConfig: Partial<Configuration> = {
         maintenance: true,
+        leaderboards: {
+          minTimeTyping: 30 * 60,
+        } as Configuration["leaderboards"],
         quotes: {
           reporting: {
             enabled: true,
@@ -37,6 +41,7 @@ describe("configurations", () => {
       //THEN
       expect(baseConfig).toEqual({
         maintenance: true,
+        leaderboards: { minTimeTyping: 0 },
         dev: {
           responseSlowdownMs: 5,
         },

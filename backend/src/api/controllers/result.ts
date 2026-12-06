@@ -66,7 +66,6 @@ import {
 import { MonkeyRequest } from "../types";
 import { getFunbox, checkCompatibility } from "@monkeytype/funbox";
 import { tryCatch } from "@monkeytype/util/trycatch";
-import { getCachedConfiguration } from "../../init/configuration";
 import { getChallenges } from "@monkeytype/challenges";
 
 try {
@@ -530,13 +529,8 @@ export async function addResult(
   const stopOnLetterTriggered =
     completedEvent.stopOnLetter && completedEvent.acc < 100;
 
-  const minTimeTyping = (await getCachedConfiguration(true)).leaderboards
-    .minTimeTyping;
-
   const userEligibleForLeaderboard =
-    user.banned !== true &&
-    user.lbOptOut !== true &&
-    (isDevEnvironment() || (user.timeTyping ?? 0) > minTimeTyping);
+    user.banned !== true && user.lbOptOut !== true;
 
   const validResultCriteria =
     canFunboxGetPb(completedEvent) &&

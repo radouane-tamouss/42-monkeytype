@@ -98,7 +98,7 @@ export const BASE_CONFIGURATION: Configuration = {
     xpRewardBrackets: [],
   },
   leaderboards: {
-    minTimeTyping: 30 * 60,
+    minTimeTyping: 0,
     weeklyXp: {
       enabled: true,
       expirationTimeInDays: 15, // This should atleast be 15
@@ -554,8 +554,8 @@ export const CONFIGURATION_FORM_SCHEMA: ObjectSchema<Configuration> = {
       fields: {
         minTimeTyping: {
           type: "number",
-          label: "Minimum typing time the user needs to get on a leaderboard",
-          hint: "Typing time in seconds. Change is only applied after restarting the server.",
+          label: "Minimum typing time (legacy)",
+          hint: "Disabled for the 42 edition. Everyone can rank with a qualifying result.",
           min: 0,
         },
         weeklyXp: {
