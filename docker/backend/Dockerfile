@@ -13,8 +13,13 @@ RUN npm i -g pnpm@11.21.0 && \
     npm run build
 
 #deploy (install all non-dev dependencies in a single node_module folder)
-#hoisted copies the workspace packages in, otherwise they stay links into /app
-RUN pnpm_config_node_linker=hoisted pnpm deploy --legacy --filter backend --prod /prod/backend
+RUN pnpm deploy --legacy --filter backend --prod /prod/backend
+
+#the workspace packages stay links into /app, which the target image doesn't have
+RUN for pkg in /prod/backend/node_modules/@monkeytype/*; do \
+      src="$(readlink -f "$pkg")" && rm "$pkg" && mkdir "$pkg" && \
+      cp -r "$src/package.json" "$src/dist" "$pkg/" || exit 1; \
+    done
 
 #---------------------------------
 
