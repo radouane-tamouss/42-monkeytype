@@ -1,6 +1,6 @@
 import { ValidModeRule } from "@monkeytype/schemas/configuration";
 import { Language } from "@monkeytype/schemas/languages";
-import { Mode } from "@monkeytype/schemas/shared";
+import { defaultTimeModes, Mode } from "@monkeytype/schemas/shared";
 import { Accessor, For, JSXElement, Show } from "solid-js";
 
 import { isAuthenticated } from "../../../auth/state";
@@ -250,10 +250,9 @@ function getValidLeaderboards(
 
   return {
     allTime: {
-      time: {
-        "15": ["english"],
-        "60": ["english"],
-      },
+      time: Object.fromEntries(
+        defaultTimeModes.map((duration) => [duration, ["english"]]),
+      ),
     },
     weekly: {},
     daily: dailyRules.reduce<

@@ -54,7 +54,7 @@ export async function setBanned(
   const uid = await getUid(name);
   await UserDAL.setBanned(uid, banned);
   if (banned) await purgeFromRecentBoards(uid, configuration);
-  await rebuildAllTime();
+  await LeaderboardsDAL.rebuildAllTime();
   await addImportantLog("user_ban_toggled", { banned }, uid);
 }
 
@@ -70,7 +70,7 @@ export async function removeScores(
   await ResultDAL.deleteAll(uid);
   await UserDAL.clearPb(uid);
   await purgeFromRecentBoards(uid, configuration);
-  await rebuildAllTime();
+  await LeaderboardsDAL.rebuildAllTime();
   await addImportantLog("user_scores_removed", {}, uid);
 }
 
@@ -86,9 +86,4 @@ async function purgeFromRecentBoards(
 ): Promise<void> {
   await purgeUserFromDailyLeaderboards(uid, configuration.dailyLeaderboards);
   await purgeUserFromXpLeaderboards(uid, configuration.leaderboards.weeklyXp);
-}
-
-async function rebuildAllTime(): Promise<void> {
-  await LeaderboardsDAL.update("time", "15", "english");
-  await LeaderboardsDAL.update("time", "60", "english");
 }

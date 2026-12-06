@@ -2,7 +2,10 @@ import * as db from "./db";
 import { ObjectId } from "mongodb";
 import Logger from "../utils/logger";
 import { identity, isPlainObject, omit } from "../utils/misc";
-import { BASE_CONFIGURATION } from "../constants/base-configuration";
+import {
+  BASE_CONFIGURATION,
+  englishTimeLeaderboardRule,
+} from "../constants/base-configuration";
 import { Configuration } from "@monkeytype/schemas/configuration";
 import { addLog } from "../dal/logs";
 import {
@@ -51,6 +54,15 @@ function mergeConfigurations(
   merge(baseConfiguration, liveConfiguration);
   // Keep the field for older clients, including when MongoDB has a saved minimum.
   baseConfiguration.leaderboards.minTimeTyping = 0;
+  // Expand the previous default stored by earlier 42 deployments.
+  baseConfiguration.dailyLeaderboards.validModeRules =
+    baseConfiguration.dailyLeaderboards.validModeRules.map((rule) =>
+      rule.language === englishTimeLeaderboardRule.language &&
+      rule.mode === englishTimeLeaderboardRule.mode &&
+      rule.mode2 === "(15|60)"
+        ? englishTimeLeaderboardRule
+        : rule,
+    );
 }
 
 let configuration = BASE_CONFIGURATION;

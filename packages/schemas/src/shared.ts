@@ -51,6 +51,10 @@ export const DefaultTimeModeSchema = z.union([
   z.literal("120"),
 ]);
 
+export const defaultTimeModes = DefaultTimeModeSchema.options.map(
+  (mode) => mode.value,
+);
+
 export const QuoteLengthSchema = z.union([
   z.literal("short"),
   z.literal("medium"),

@@ -1,4 +1,9 @@
-import { Mode, PersonalBest, PersonalBests } from "@monkeytype/schemas/shared";
+import {
+  DefaultTimeModeSchema,
+  Mode,
+  PersonalBest,
+  PersonalBests,
+} from "@monkeytype/schemas/shared";
 import { Result as ResultType } from "@monkeytype/schemas/results";
 import { getFunbox } from "@monkeytype/funbox";
 
@@ -176,6 +181,7 @@ export function updateLeaderboardPersonalBests(
   const bestForEveryLanguage: Record<string, PersonalBest> = {};
   (userPersonalBests[mode][mode2] as PersonalBest[]).forEach(
     (pb: PersonalBest) => {
+      if (pb.lazyMode) return;
       const language = pb.language;
       if (
         bestForEveryLanguage[language] === undefined ||
@@ -205,6 +211,7 @@ export function updateLeaderboardPersonalBests(
 
 function shouldUpdateLeaderboardPersonalBests(result: Result): boolean {
   const isValidTimeMode =
-    result.mode === "time" && (result.mode2 === "15" || result.mode2 === "60");
+    result.mode === "time" &&
+    DefaultTimeModeSchema.safeParse(result.mode2).success;
   return isValidTimeMode && !result.lazyMode;
 }

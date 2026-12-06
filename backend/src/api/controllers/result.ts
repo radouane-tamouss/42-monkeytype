@@ -35,6 +35,7 @@ import { UAParser } from "ua-parser-js";
 import { canFunboxGetPb } from "../../utils/pb";
 import { buildDbResult } from "../../utils/result";
 import { Configuration } from "@monkeytype/schemas/configuration";
+import { DefaultTimeModeSchema } from "@monkeytype/schemas/shared";
 import { addImportantLog, addLog } from "../../dal/logs";
 import {
   AddResultRequest,
@@ -276,7 +277,7 @@ export async function addResult(
 
   if (
     completedEvent.mode === "time" &&
-    (completedEvent.mode2 === "60" || completedEvent.mode2 === "15") &&
+    DefaultTimeModeSchema.safeParse(completedEvent.mode2).success &&
     completedEvent.wpm > 250 &&
     user.lbOptOut !== true
   ) {

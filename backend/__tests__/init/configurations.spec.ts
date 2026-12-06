@@ -10,6 +10,7 @@ describe("configurations", () => {
       //GIVEN
       const baseConfig: Configuration = {
         maintenance: false,
+        dailyLeaderboards: { validModeRules: [] },
         leaderboards: { minTimeTyping: 0 },
         dev: {
           responseSlowdownMs: 5,
@@ -24,6 +25,12 @@ describe("configurations", () => {
       } as any;
       const liveConfig: Partial<Configuration> = {
         maintenance: true,
+        dailyLeaderboards: {
+          validModeRules: [
+            { language: "english", mode: "time", mode2: "(15|60)" },
+            { language: "spanish", mode: "time", mode2: "(15|60)" },
+          ],
+        } as Configuration["dailyLeaderboards"],
         leaderboards: {
           minTimeTyping: 30 * 60,
         } as Configuration["leaderboards"],
@@ -41,6 +48,12 @@ describe("configurations", () => {
       //THEN
       expect(baseConfig).toEqual({
         maintenance: true,
+        dailyLeaderboards: {
+          validModeRules: [
+            { language: "english", mode: "time", mode2: "(15|30|60|120)" },
+            { language: "spanish", mode: "time", mode2: "(15|60)" },
+          ],
+        },
         leaderboards: { minTimeTyping: 0 },
         dev: {
           responseSlowdownMs: 5,

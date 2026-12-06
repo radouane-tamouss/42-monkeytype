@@ -1,4 +1,11 @@
 import { Configuration } from "@monkeytype/schemas/configuration";
+import { defaultTimeModes } from "@monkeytype/schemas/shared";
+
+export const englishTimeLeaderboardRule = {
+  language: "english",
+  mode: "time",
+  mode2: `(${defaultTimeModes.join("|")})`,
+};
 
 /**
  * This is the base schema for the configuration of the API backend.
@@ -92,7 +99,7 @@ export const BASE_CONFIGURATION: Configuration = {
     enabled: true,
     maxResults: 2000,
     leaderboardExpirationTimeInDays: 2, // keeps yesterday's board
-    validModeRules: [{ language: "english", mode: "time", mode2: "(15|60)" }],
+    validModeRules: [englishTimeLeaderboardRule],
     scheduleRewardsModeRules: [],
     topResultsToAnnounce: 1, // This should never be 0. Setting to zero will announce all results.
     xpRewardBrackets: [],

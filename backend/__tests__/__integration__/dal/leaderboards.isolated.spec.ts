@@ -44,6 +44,36 @@ describe("LeaderboardsDal", () => {
       ).toHaveProperty("uid", applicableUser.uid);
     });
 
+    it.each(["30", "120"] as const)(
+      "ranks an existing time %s personal best after a qualifying result",
+      async (duration) => {
+        const best = pb(100);
+        const user = await createUser(undefined, {
+          personalBests: {
+            time: { [duration]: [best] },
+            custom: {},
+            quote: {},
+            words: {},
+            zen: {},
+          },
+        });
+        const result = {
+          ...best,
+          mode: "time",
+          mode2: duration,
+          wpm: 90,
+          numbers: false,
+        } as unknown as Parameters<typeof UserDal.checkIfPb>[2];
+
+        expect(await UserDal.checkIfPb(user.uid, user, result)).toBe(false);
+        await LeaderboardsDal.update("time", duration, "english");
+
+        expect(
+          await LeaderboardsDal.getRank("time", duration, "english", user.uid),
+        ).toMatchObject({ rank: 1, uid: user.uid, wpm: best.wpm });
+      },
+    );
+
     it("should create leaderboard time english 15", async () => {
       //GIVEN
       const rank1 = await createUser(lbBests(pb(100, 90, 2)));

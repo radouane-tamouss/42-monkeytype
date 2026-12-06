@@ -463,7 +463,7 @@ export async function checkIfPb(
   user: Pick<DBUser, "personalBests" | "lbPersonalBests">,
   result: Result,
 ): Promise<boolean> {
-  const { mode } = result;
+  const { mode, language } = result;
 
   if (!canFunboxGetPb(result)) return false;
   if (
@@ -489,19 +489,29 @@ export async function checkIfPb(
     time: {},
   };
 
+  const previousLeaderboardBest =
+    mode === "time" && language !== undefined
+      ? user.lbPersonalBests.time?.[Number(result.mode2)]?.[language]
+      : undefined;
   const pb = checkAndUpdatePb(user.personalBests, user.lbPersonalBests, result);
+  const leaderboardBestChanged =
+    mode === "time" &&
+    language !== undefined &&
+    pb.lbPersonalBests?.time?.[Number(result.mode2)]?.[language] !==
+      previousLeaderboardBest;
 
-  if (!pb.isPb) return false;
+  // A newly supported duration can get a leaderboard best from a saved PB.
+  if (!pb.isPb && !leaderboardBestChanged) return false;
 
-  const setFields: Record<string, unknown> = {
-    personalBests: pb.personalBests,
-  };
+  const setFields: Record<string, unknown> = pb.isPb
+    ? { personalBests: pb.personalBests }
+    : {};
   if (pb.lbPersonalBests) {
     setFields["lbPersonalBests"] = pb.lbPersonalBests;
   }
 
   await getUsersCollection().updateOne({ uid }, { $set: setFields });
-  return true;
+  return pb.isPb;
 }
 
 export async function checkIfTagPb(

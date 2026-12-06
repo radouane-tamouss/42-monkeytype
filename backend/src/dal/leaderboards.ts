@@ -7,6 +7,7 @@ import { isDevEnvironment, omit } from "../utils/misc";
 import { addLog } from "./logs";
 import { Collection, Document, ObjectId } from "mongodb";
 import { LeaderboardEntry } from "@monkeytype/schemas/leaderboards";
+import { defaultTimeModes } from "@monkeytype/schemas/shared";
 import { DBUser, FtFilter, getUsersCollection } from "./user";
 import MonkeyError from "../utils/error";
 import { aggregateWithAcceptedConnections } from "./connections";
@@ -440,13 +441,19 @@ async function createIndex(key: string, dropIfMismatch = true): Promise<void> {
   }
 }
 
+export async function rebuildAllTime(): Promise<void> {
+  for (const duration of defaultTimeModes) {
+    await update("time", duration, "english");
+  }
+}
+
 export async function createIndicies(): Promise<void> {
-  await createIndex("lbPersonalBests.time.15.english");
-  await createIndex("lbPersonalBests.time.60.english");
+  for (const duration of defaultTimeModes) {
+    await createIndex(`lbPersonalBests.time.${duration}.english`);
+  }
 
   if (isDevEnvironment()) {
     Logger.info("Updating leaderboards in dev mode...");
-    await update("time", "15", "english");
-    await update("time", "60", "english");
+    await rebuildAllTime();
   }
 }

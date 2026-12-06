@@ -3,6 +3,7 @@ import { Difficulty } from "@monkeytype/schemas/configs";
 import { Language } from "@monkeytype/schemas/languages";
 import { XpBreakdown } from "@monkeytype/schemas/results";
 import {
+  DefaultTimeModeSchema,
   Mode,
   Mode2,
   PersonalBest,
@@ -216,22 +217,24 @@ export async function updateLbMemory<M extends Mode>(
   rank: number,
   api = false,
 ): Promise<void> {
-  if (mode2 === undefined || mode !== "time") return;
-  const timeMode2 = mode2 as "15" | "60";
+  if (mode !== "time") return;
+  const duration = DefaultTimeModeSchema.safeParse(mode2);
+  if (!duration.success) return;
+  const timeMode2 = duration.data;
   const userData = getUserData();
   if (userData === undefined) return;
 
   const current = userData.lbMemory?.time?.[timeMode2]?.[language];
   userQuery.update((user) => {
-    user.lbMemory ??= { time: { "15": { english: 0 }, "60": { english: 0 } } };
-    user.lbMemory.time ??= { "15": { english: 0 }, "60": { english: 0 } };
+    user.lbMemory ??= {};
+    user.lbMemory.time ??= {};
     user.lbMemory.time[timeMode2] ??= {};
     user.lbMemory.time[timeMode2][language] = rank;
   });
 
   if (api && current !== rank) {
     await Ape.users.updateLeaderboardMemory({
-      body: { mode, mode2, language, rank },
+      body: { mode, mode2: timeMode2, language, rank },
     });
   }
 }

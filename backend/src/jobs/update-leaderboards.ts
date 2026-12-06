@@ -1,4 +1,5 @@
 import { CronJob } from "cron";
+import { defaultTimeModes } from "@monkeytype/schemas/shared";
 import GeorgeQueue from "../queues/george-queue";
 import * as LeaderboardsDAL from "../dal/leaderboards";
 import { getCachedConfiguration } from "../init/configuration";
@@ -62,8 +63,9 @@ async function updateLeaderboards(): Promise<void> {
     return;
   }
 
-  await updateLeaderboardAndNotifyChanges("60");
-  await updateLeaderboardAndNotifyChanges("15");
+  for (const duration of defaultTimeModes) {
+    await updateLeaderboardAndNotifyChanges(duration);
+  }
 }
 
 export default new CronJob(CRON_SCHEDULE, updateLeaderboards);

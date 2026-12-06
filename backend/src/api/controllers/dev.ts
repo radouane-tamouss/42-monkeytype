@@ -39,7 +39,7 @@ export async function createTestData(
 
   await createTestResults(user, req.body);
   await updateUser(uid);
-  await updateLeaderboard();
+  await LeaderboardDal.rebuildAllTime();
 
   return new MonkeyResponse("test data created", { uid, email });
 }
@@ -221,12 +221,7 @@ async function updateUser(uid: string): Promise<void> {
   );
 
   //update PBs
-  const lbPersonalBests: LbPersonalBests = {
-    time: {
-      15: {},
-      60: {},
-    },
-  };
+  const lbPersonalBests: LbPersonalBests = { time: {} };
 
   const personalBests: PersonalBests = {
     time: {},
@@ -301,11 +296,6 @@ async function updateUser(uid: string): Promise<void> {
       },
     },
   );
-}
-
-async function updateLeaderboard(): Promise<void> {
-  await LeaderboardDal.update("time", "15", "english");
-  await LeaderboardDal.update("time", "60", "english");
 }
 
 function randomValue<T>(values: T[]): T {

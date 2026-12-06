@@ -40,38 +40,45 @@ describe("Pb Utils", () => {
   });
 
   describe("checkAndUpdatePb", () => {
-    it("should update personal best", () => {
-      const userPbs: PersonalBests = {
-        time: {},
-        words: {},
-        custom: {},
-        quote: {},
-        zen: {},
-      };
-      const result = {
-        difficulty: "normal",
-        language: "english",
-        punctuation: false,
-        lazyMode: false,
-        acc: 100,
-        consistency: 100,
-        rawWpm: 100,
-        wpm: 110,
-        numbers: false,
-        mode: "time",
-        mode2: "15",
-      } as unknown as Result<Mode>;
+    it.each(["15", "30", "60", "120"])(
+      "saves a time %s leaderboard best",
+      (mode2) => {
+        const userPbs: PersonalBests = {
+          time: {},
+          words: {},
+          custom: {},
+          quote: {},
+          zen: {},
+        };
+        const result = {
+          difficulty: "normal",
+          language: "english",
+          punctuation: false,
+          lazyMode: false,
+          acc: 100,
+          consistency: 100,
+          rawWpm: 100,
+          wpm: 110,
+          numbers: false,
+          mode: "time",
+          mode2,
+        } as unknown as Result<Mode>;
 
-      const run = pb.checkAndUpdatePb(
-        userPbs,
-        {} as pb.LbPersonalBests,
-        result,
-      );
+        const run = pb.checkAndUpdatePb(
+          userPbs,
+          {} as pb.LbPersonalBests,
+          result,
+        );
 
-      expect(run.isPb).toBe(true);
-      expect(run.personalBests.time?.["15"]?.[0]).not.toBe(undefined);
-      expect(run.lbPersonalBests).not.toBe({});
-    });
+        expect(run.isPb).toBe(true);
+        expect(run.personalBests.time?.[mode2 as `${number}`]?.[0]?.wpm).toBe(
+          110,
+        );
+        expect(run.lbPersonalBests?.time[Number(mode2)]?.["english"]?.wpm).toBe(
+          110,
+        );
+      },
+    );
     it("should not override default pb when saving numbers test", () => {
       const userPbs: PersonalBests = {
         time: {

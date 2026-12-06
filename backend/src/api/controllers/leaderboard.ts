@@ -22,6 +22,7 @@ import {
   GetWeeklyXpLeaderboardResponse,
 } from "@monkeytype/contracts/leaderboards";
 import { Configuration } from "@monkeytype/schemas/configuration";
+import { DefaultTimeModeSchema } from "@monkeytype/schemas/shared";
 import {
   getCurrentDayTimestamp,
   getCurrentWeekTimestamp,
@@ -40,7 +41,7 @@ export async function getLeaderboard(
 
   if (
     mode !== "time" ||
-    (mode2 !== "15" && mode2 !== "60") ||
+    !DefaultTimeModeSchema.safeParse(mode2).success ||
     language !== "english"
   ) {
     throw new MonkeyError(404, "There is no leaderboard for this mode");
