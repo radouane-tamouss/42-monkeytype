@@ -54,6 +54,8 @@ function mergeConfigurations(
   merge(baseConfiguration, liveConfiguration);
   // Keep the field for older clients, including when MongoDB has a saved minimum.
   baseConfiguration.leaderboards.minTimeTyping = 0;
+  // Friends are on, also where an earlier deployment saved them as off.
+  baseConfiguration.connections.enabled = true;
   // Expand the previous default stored by earlier 42 deployments.
   baseConfiguration.dailyLeaderboards.validModeRules =
     baseConfiguration.dailyLeaderboards.validModeRules.map((rule) =>

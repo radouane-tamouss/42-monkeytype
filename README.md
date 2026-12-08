@@ -63,8 +63,8 @@ Never commit `backend/.env` or the Firebase service account key.
 pnpm --filter @monkeytype/backend moderate flags
 ```
 
-Also `ban <login>`, `unban <login>` and `remove-scores <login> --yes` (can't be
-undone).
+Also `ban <login>`, `unban <login>`, `badge <login> <id>` (18 is Maintainer) and
+`remove-scores <login> --yes` (can't be undone).
 
 The cheat check limits in the repository are loose defaults. Set stricter ones
 privately in `ANTICHEAT_LIMITS`, see

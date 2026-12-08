@@ -8,18 +8,25 @@ const USAGE = `usage: pnpm --filter @monkeytype/backend moderate <command>
   flags                      latest suspicious submissions
   ban <login>                ban and take off the leaderboards
   unban <login>
+  badge <login> <id>         give and show a badge, 18 is Maintainer
   remove-scores <login> --yes  delete all results and personal bests`;
 
 async function run(): Promise<void> {
-  const [command, name, confirm] = process.argv.slice(2);
-  const needsName = ["ban", "unban", "remove-scores"].includes(command ?? "");
+  const [command, name, extra] = process.argv.slice(2);
+  const needsName = ["ban", "unban", "badge", "remove-scores"].includes(
+    command ?? "",
+  );
   if (
     (!needsName && command !== "flags") ||
     (needsName && (name ?? "") === "")
   ) {
     throw new Error(USAGE);
   }
-  if (command === "remove-scores" && confirm !== "--yes") {
+  const badgeId = Number(extra);
+  if (command === "badge" && !(Number.isInteger(badgeId) && badgeId > 0)) {
+    throw new Error(USAGE);
+  }
+  if (command === "remove-scores" && extra !== "--yes") {
     throw new Error(`This can't be undone, add --yes to confirm\n${USAGE}`);
   }
 
@@ -33,7 +40,9 @@ async function run(): Promise<void> {
     console.table(await Moderation.getFlags());
     return;
   }
-  if (command === "remove-scores") {
+  if (command === "badge") {
+    await Moderation.grantBadge(name as string, badgeId);
+  } else if (command === "remove-scores") {
     await Moderation.removeScores(name as string, configuration);
   } else {
     await Moderation.setBanned(

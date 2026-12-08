@@ -188,6 +188,15 @@ const badges: Record<number, UserBadge> = {
         "linear-gradient(45deg in hsl longer hue, hsl(330, 90%, 30%) 0%, hsl(250, 90%, 30%) 100%)",
     },
   },
+  // 42: granted with the moderate script
+  18: {
+    id: 18,
+    name: "Maintainer",
+    description: "Maintains 42 Monkeytype",
+    icon: "fa-wrench",
+    color: "#111316",
+    background: "#00babc",
+  },
 };
 
 export function getBadge(id: number): UserBadge | undefined {

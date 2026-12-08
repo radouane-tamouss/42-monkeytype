@@ -112,7 +112,7 @@ export const BASE_CONFIGURATION: Configuration = {
       xpRewardBrackets: [],
     },
   },
-  connections: { enabled: false, maxPerUser: 100 },
+  connections: { enabled: true, maxPerUser: 100 },
 };
 
 type BaseSchema = {

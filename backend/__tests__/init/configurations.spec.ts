@@ -12,6 +12,7 @@ describe("configurations", () => {
         maintenance: false,
         dailyLeaderboards: { validModeRules: [] },
         leaderboards: { minTimeTyping: 0 },
+        connections: { enabled: true, maxPerUser: 100 },
         dev: {
           responseSlowdownMs: 5,
         },
@@ -34,6 +35,8 @@ describe("configurations", () => {
         leaderboards: {
           minTimeTyping: 30 * 60,
         } as Configuration["leaderboards"],
+        // saved as off by an earlier deployment
+        connections: { enabled: false, maxPerUser: 100 },
         quotes: {
           reporting: {
             enabled: true,
@@ -55,6 +58,7 @@ describe("configurations", () => {
           ],
         },
         leaderboards: { minTimeTyping: 0 },
+        connections: { enabled: true, maxPerUser: 100 },
         dev: {
           responseSlowdownMs: 5,
         },

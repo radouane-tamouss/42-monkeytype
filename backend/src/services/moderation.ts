@@ -74,6 +74,25 @@ export async function removeScores(
   await addImportantLog("user_scores_removed", {}, uid);
 }
 
+/** Gives a student a badge and shows it next to their name. */
+export async function grantBadge(name: string, badgeId: number): Promise<void> {
+  const uid = await getUid(name);
+  const user = await UserDAL.getUser(uid, "grant badge");
+  const others = (user.inventory?.badges ?? [])
+    .filter((it) => it.id !== badgeId)
+    .map(({ id }) => ({ id }));
+  await UserDAL.getUsersCollection().updateOne(
+    { uid },
+    {
+      $set: {
+        "inventory.badges": [...others, { id: badgeId, selected: true }],
+      },
+    },
+  );
+  await LeaderboardsDAL.rebuildAllTime();
+  await addImportantLog("user_badge_granted", { badgeId }, uid);
+}
+
 async function getUid(name: string): Promise<string> {
   const user = await UserDAL.findByName(name);
   if (user === undefined) throw new MonkeyError(404, `No user named ${name}`);
