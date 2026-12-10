@@ -20,9 +20,12 @@ export function startFtLogin(returnTo?: string): void {
   window.sessionStorage.setItem(NONCE_KEY, nonce);
   if (returnTo === undefined) window.sessionStorage.removeItem(RETURN_KEY);
   else window.sessionStorage.setItem(RETURN_KEY, returnTo);
-  window.location.assign(
-    `${envConfig.backendUrl}/auth/42/login?nonce=${nonce}`,
-  );
+  const url = new URL("/auth/42/login", envConfig.backendUrl);
+  url.search = new URLSearchParams({
+    nonce,
+    origin: window.location.origin,
+  }).toString();
+  window.location.assign(url);
 }
 
 /** Signs in if this page load is the return from 42. */

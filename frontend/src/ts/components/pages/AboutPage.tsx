@@ -30,7 +30,7 @@ export function AboutPage(): JSXElement {
   return (
     <div class="content-grid grid gap-8">
       <section class="text-center text-sub">
-        A typing test for 42 students.
+        A typing test and typing games for 42 students.
       </section>
       <section>
         <AsyncContent
@@ -157,9 +157,40 @@ export function AboutPage(): JSXElement {
       <section>
         <H2 fa={{ icon: "fa-info-circle" }} text="about" />
         <p>
-          42 Monkeytype is a typing test made for 42 students. Sign in with your
-          42 account, test yourself in various modes, track your progress and
-          compare your speed on the leaderboards.
+          42 Monkeytype is made for 42 students. It starts from
+          Monkeytype&apos;s typing test and adds games and campus competition of
+          its own.
+        </p>
+      </section>
+      <section>
+        <H3 fa={{ icon: "fa-bullhorn" }} text="what we added" />
+        <ul class="list-disc pl-5">
+          <li>sign in with your 42 account, with your intra photo</li>
+          <li>leaderboards by campus, promo and friends</li>
+          <li>30 and 120 second leaderboards</li>
+          <li>
+            <Button
+              variant="text"
+              text="Typing Attack"
+              to="/play/attack"
+              class="p-0"
+            />
+            : survive waves of words, with its own leaderboard
+          </li>
+          <li>
+            <Button variant="text" text="Race" to="/play/race" class="p-0" />:
+            type your way to the finish line first
+          </li>
+        </ul>
+        <p>
+          Want more?{" "}
+          <Button
+            variant="text"
+            text="Open an issue"
+            href="https://github.com/radouane-tamouss/42-monkeytype/issues/new"
+            class="p-0"
+          />{" "}
+          to suggest a feature or report a bug.
         </p>
       </section>
       <section>

@@ -139,7 +139,7 @@
     {
       // the API adapter needs the token; it can't use auth/actions, which
       // imports the API
-      "files": ["src/ts/ape/adapters/ts-rest-adapter.ts"],
+      "files": ["src/ts/ape/adapters/**"],
       "rules": {
         "no-restricted-imports": [
           "error",

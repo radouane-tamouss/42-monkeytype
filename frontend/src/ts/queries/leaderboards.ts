@@ -4,6 +4,8 @@ import {
 } from "@monkeytype/contracts/leaderboards";
 import { queryOptions } from "@tanstack/solid-query";
 import Ape from "../ape";
+import { fetchAttackLeaderboard, fetchAttackRank } from "../ape/attack";
+import { fetchRaceLeaderboard, fetchRaceRank } from "../ape/race";
 import {
   isFiltered,
   pageSize,
@@ -22,6 +24,8 @@ const queryKeys = {
       mode: options.mode,
       mode2: options.mode2,
       language: options.language,
+      difficulty: options.difficulty,
+      words: options.words,
       friendsOnly: options.friendsOnly,
       ftScope: options.ftScope,
       previous: options.previous,
@@ -43,6 +47,18 @@ export const getLeaderboardQueryOptions = (
   queryOptions({
     queryKey: queryKeys.data(options),
     queryFn: async () => {
+      if (options.type === "attack") {
+        return fetchAttackLeaderboard(
+          options.difficulty,
+          options.page,
+          pageSize,
+        );
+      }
+
+      if (options.type === "race") {
+        return fetchRaceLeaderboard(options.words, options.page, pageSize);
+      }
+
       const baseQuery = {
         friendsOnly: options.friendsOnly ? true : undefined,
         ftScope: options.ftScope,
@@ -99,6 +115,13 @@ export const getRankQueryOptions = (options: Selection) =>
   queryOptions({
     queryKey: queryKeys.rank(options),
     queryFn: async () => {
+      if (options.type === "attack") {
+        return fetchAttackRank(options.difficulty);
+      }
+      if (options.type === "race") {
+        return fetchRaceRank(options.words);
+      }
+
       let request;
       if (options.type === "weekly") {
         request = Ape.leaderboards.getWeeklyXpRank({

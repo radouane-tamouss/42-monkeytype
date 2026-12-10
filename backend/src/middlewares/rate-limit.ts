@@ -143,6 +143,9 @@ export const rootRateLimiter = rateLimit({
   windowMs: 60 * 1000 * 60,
   limit: 1000 * REQUEST_MULTIPLIER,
   keyGenerator: getKey,
+  // race rooms are polled constantly and a campus shares one IP: the race
+  // router limits them per student instead
+  skip: (req) => /\/race\/(lobby|rooms|leave)\b/.test(req.path),
   handler: (_req, _res, _next, _options): void => {
     throw new MonkeyError(
       429,

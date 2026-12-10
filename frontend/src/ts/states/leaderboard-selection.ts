@@ -1,3 +1,4 @@
+import { AttackDifficultySchema } from "@monkeytype/schemas/attack";
 import { LanguageSchema } from "@monkeytype/schemas/languages";
 import { ModeSchema } from "@monkeytype/schemas/shared";
 import { z } from "zod";
@@ -20,6 +21,31 @@ const XpSelection = z.object({
   language: z.never().optional(),
   mode: z.never().optional(),
   mode2: z.never().optional(),
+  difficulty: z.never().optional(),
+  words: z.never().optional(),
+});
+const AttackSelection = z.object({
+  type: z.literal("attack"),
+  friendsOnly: z.boolean(),
+  ftScope: FtScopeSchema.optional(),
+  previous: z.boolean(),
+  difficulty: AttackDifficultySchema,
+  language: z.never().optional(),
+  mode: z.never().optional(),
+  mode2: z.never().optional(),
+  words: z.never().optional(),
+});
+const RaceWordsSchema = z.enum(["10", "25", "50"]);
+const RaceSelection = z.object({
+  type: z.literal("race"),
+  friendsOnly: z.boolean(),
+  ftScope: FtScopeSchema.optional(),
+  previous: z.boolean(),
+  words: RaceWordsSchema,
+  difficulty: z.never().optional(),
+  language: z.never().optional(),
+  mode: z.never().optional(),
+  mode2: z.never().optional(),
 });
 const SpeedSelection = z.object({
   type: z.enum(["daily", "allTime"]),
@@ -29,9 +55,13 @@ const SpeedSelection = z.object({
   mode: ModeSchema,
   mode2: z.string(),
   language: LanguageSchema,
+  difficulty: z.never().optional(),
+  words: z.never().optional(),
 });
 
-export const SelectionSchema = SpeedSelection.or(XpSelection);
+export const SelectionSchema = SpeedSelection.or(XpSelection)
+  .or(AttackSelection)
+  .or(RaceSelection);
 export type Selection = z.infer<typeof SelectionSchema>;
 
 /**
@@ -39,10 +69,15 @@ export type Selection = z.infer<typeof SelectionSchema>;
  * search serializer); an invalid value is dropped, falling back to its default.
  */
 export const LeaderboardSearchSchema = z.object({
-  type: z.enum(["allTime", "daily", "weekly"]).optional().catch(undefined),
+  type: z
+    .enum(["allTime", "daily", "weekly", "attack", "race"])
+    .optional()
+    .catch(undefined),
   mode: ModeSchema.optional().catch(undefined),
   mode2: z.string().optional().catch(undefined),
   language: LanguageSchema.optional().catch(undefined),
+  difficulty: AttackDifficultySchema.optional().catch(undefined),
+  words: RaceWordsSchema.optional().catch(undefined),
   yesterday: SearchFlagSchema,
   lastWeek: SearchFlagSchema,
   friendsOnly: SearchFlagSchema,
@@ -71,6 +106,8 @@ export function toLeaderboardSearch(
     mode: selection.mode,
     mode2: selection.mode2,
     language: selection.language,
+    difficulty: selection.difficulty,
+    words: selection.words,
     page: page + 1,
     lastWeek: selection.type === "weekly" ? previous : undefined,
     yesterday: selection.type === "daily" ? previous : undefined,
@@ -89,6 +126,7 @@ export function getMissingLeaderboardSearch(
 
 /** Whether only some of the players are listed, ranked among themselves. */
 export function isFiltered(selection: Selection): boolean {
+  if (selection.type === "attack" || selection.type === "race") return false;
   return selection.friendsOnly || selection.ftScope !== undefined;
 }
 
@@ -108,6 +146,22 @@ export function toSelection(search: LeaderboardSearch): Selection {
       friendsOnly,
       ftScope,
       previous: search.lastWeek ?? false,
+    };
+  }
+  if (search.type === "attack") {
+    return {
+      type: "attack",
+      friendsOnly: false,
+      previous: false,
+      difficulty: search.difficulty ?? "normal",
+    };
+  }
+  if (search.type === "race") {
+    return {
+      type: "race",
+      friendsOnly: false,
+      previous: false,
+      words: search.words ?? "25",
     };
   }
   return {
@@ -146,10 +200,16 @@ function lsSelection(): ReturnType<typeof createLocalStorageSignal<Selection>> {
         result.previous = true;
       }
 
-      if (result.type === "weekly") {
+      if (["weekly", "attack", "race"].includes(result.type)) {
         delete result.mode;
         delete result.mode2;
         delete result.language;
+      }
+      if (result.type !== "attack") {
+        delete result.difficulty;
+      }
+      if (result.type !== "race") {
+        delete result.words;
       }
       return result;
     },

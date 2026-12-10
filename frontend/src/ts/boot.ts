@@ -1,6 +1,7 @@
 import * as ServerConfiguration from "./ape/server-configuration";
 import { loadFromLocalStorage } from "./config/lifecycle";
 import * as Psa from "./elements/psa";
+import * as WhatsNew from "./elements/whats-new";
 import { startAuth } from "./auth/actions";
 import { firebaseAuthProvider } from "./auth/providers/firebase";
 import { initConnection } from "./states/connection";
@@ -14,6 +15,7 @@ export async function boot(): Promise<void> {
   // before awaiting: PSAs show on the first auth state change
   initConnection();
   Psa.init();
+  WhatsNew.show();
 
   const configLoaded = loadFromLocalStorage();
 

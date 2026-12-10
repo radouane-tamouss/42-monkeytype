@@ -49,7 +49,11 @@ function Banner(props: BannerType): JSXElement {
           />
           <i class={`self-center ${icon()} xl:hidden`}></i>
         </Show>
-        <div class="self-center p-2">{props.customContent ?? props.text}</div>
+        <div class="self-center p-2">
+          {typeof props.customContent === "function"
+            ? props.customContent()
+            : (props.customContent ?? props.text)}
+        </div>
         <Show
           when={props.important === true}
           fallback={

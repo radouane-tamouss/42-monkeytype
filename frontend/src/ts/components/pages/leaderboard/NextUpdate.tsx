@@ -47,6 +47,8 @@ export function NextUpdate(props: {
         true,
         true,
       )}`;
+    } else if (props.type === "attack" || props.type === "race") {
+      return "Best score per player · updates live";
     }
     return "";
   });

@@ -1,3 +1,4 @@
+import "./polyfills/slow-buffer";
 import "dotenv/config";
 import * as db from "./init/db";
 import jobs from "./jobs";

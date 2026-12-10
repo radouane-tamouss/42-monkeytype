@@ -1,3 +1,4 @@
+import { AttackDifficulty } from "@monkeytype/schemas/attack";
 import { ValidModeRule } from "@monkeytype/schemas/configuration";
 import { Language } from "@monkeytype/schemas/languages";
 import { defaultTimeModes, Mode } from "@monkeytype/schemas/shared";
@@ -20,7 +21,10 @@ type ValidLeaderboards = {
 
 type Players = "everyone" | "campus" | "promo" | "friends";
 
-export type ModeSelect = Pick<Selection, "mode" | "mode2">;
+export type ModeSelect = Pick<
+  Extract<Selection, { type: "daily" | "allTime" }>,
+  "mode" | "mode2"
+>;
 
 export function Sidebar(props: {
   selection: Accessor<Selection>;
@@ -48,6 +52,14 @@ export function Sidebar(props: {
   const selectLanguage = (language: Language) => {
     updateSelection({ language });
   };
+  const selectDifficulty = (difficulty: AttackDifficulty) => {
+    updateSelection({ difficulty });
+  };
+  const selectWords = (words: "10" | "25" | "50") => {
+    updateSelection({ words });
+  };
+  const hasOwnBoard = (): boolean =>
+    ["attack", "race"].includes(props.selection().type);
   const selectPlayers = (players: Players) => {
     updateSelection({
       friendsOnly: players === "friends",
@@ -86,9 +98,11 @@ export function Sidebar(props: {
           },
           { id: "weekly", text: "weekly xp", icon: "fa-calendar-day" },
           { id: "daily", text: "daily", icon: "fa-sun" },
+          { id: "attack", text: "attack", icon: "fa-crosshairs" },
+          { id: "race", text: "race", icon: "fa-flag-checkered" },
         ]}
       />
-      <Show when={isAuthenticated()}>
+      <Show when={isAuthenticated() && !hasOwnBoard()}>
         <Group
           selected={players()}
           onSelect={selectPlayers}
@@ -96,15 +110,17 @@ export function Sidebar(props: {
         />
       </Show>
 
-      <Show when={props.selection().type !== "weekly"}>
+      <Show when={props.selection().type !== "weekly" && !hasOwnBoard()}>
         <Group
           selected={{
-            mode: props.selection().mode,
-            mode2: props.selection().mode2,
+            mode: props.selection().mode as Mode,
+            mode2: props.selection().mode2 as string,
           }}
           onSelect={selectMode}
           items={getModeButtons(
-            getValidLeaderboards(props.validModeRules)[props.selection().type],
+            getValidLeaderboards(props.validModeRules)[
+              props.selection().type as "allTime" | "daily"
+            ],
             props.selection().language,
           )}
         />
@@ -118,6 +134,28 @@ export function Sidebar(props: {
             props.selection().mode,
             props.selection().mode2,
           )}
+        />
+      </Show>
+      <Show when={props.selection().type === "race"}>
+        <Group
+          selected={props.selection().words}
+          onSelect={selectWords}
+          items={[
+            { id: "10", text: "10 words", icon: "fa-bolt" },
+            { id: "25", text: "25 words", icon: "fa-car-side" },
+            { id: "50", text: "50 words", icon: "fa-road" },
+          ]}
+        />
+      </Show>
+      <Show when={props.selection().type === "attack"}>
+        <Group
+          selected={props.selection().difficulty}
+          onSelect={selectDifficulty}
+          items={[
+            { id: "easy", text: "easy", icon: "fa-feather" },
+            { id: "normal", text: "normal", icon: "fa-fighter-jet" },
+            { id: "expert", text: "expert", icon: "fa-fire" },
+          ]}
         />
       </Show>
     </>
@@ -155,11 +193,28 @@ function normalizeSelection(
 ): Selection {
   if (draft.type === "weekly") {
     return {
-      ...draft,
-      mode: undefined,
-      mode2: undefined,
-      language: undefined,
+      type: "weekly",
+      friendsOnly: draft.friendsOnly,
+      ftScope: draft.ftScope,
       previous: false,
+    };
+  }
+
+  if (draft.type === "attack") {
+    return {
+      type: "attack",
+      friendsOnly: false,
+      previous: false,
+      difficulty: draft.difficulty ?? "normal",
+    };
+  }
+
+  if (draft.type === "race") {
+    return {
+      type: "race",
+      friendsOnly: false,
+      previous: false,
+      words: draft.words ?? "25",
     };
   }
 
@@ -197,7 +252,15 @@ function normalizeSelection(
     language = supportedLanguages.sort()[0] as Language;
   }
 
-  return { ...draft, mode, mode2, language };
+  return {
+    type: draft.type,
+    friendsOnly: draft.friendsOnly,
+    ftScope: draft.ftScope,
+    previous: draft.previous,
+    mode,
+    mode2,
+    language,
+  };
 }
 
 function getModeButtons(

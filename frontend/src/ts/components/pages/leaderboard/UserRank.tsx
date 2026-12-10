@@ -5,6 +5,9 @@ import {
 import { formatDuration, intervalToDuration } from "date-fns";
 import { JSXElement, Match, Show, Switch } from "solid-js";
 
+import type { AttackBoardEntry } from "../../../ape/attack";
+import type { RaceBoardEntry } from "../../../ape/race";
+
 import { getConfig } from "../../../config/store";
 import { formatTypingSpeed } from "../../../utils/format";
 import { Fa } from "../../common/Fa";
@@ -12,8 +15,13 @@ import { LoadingCircle } from "../../common/LoadingCircle";
 import { Table, TableEntry } from "./Table";
 
 export function UserRank(props: {
-  type: "speed" | "xp";
-  data?: LeaderboardEntry | XpLeaderboardEntry | null;
+  type: "speed" | "xp" | "attack" | "race";
+  data?:
+    | LeaderboardEntry
+    | XpLeaderboardEntry
+    | AttackBoardEntry
+    | RaceBoardEntry
+    | null;
   minWpm?: number;
   filtered: boolean;
   total: number | undefined;
@@ -28,7 +36,8 @@ export function UserRank(props: {
       return "";
     }
     const rank = props.filtered
-      ? (props.data.friendsRank as number)
+      ? ((props.data as LeaderboardEntry | XpLeaderboardEntry)
+          .friendsRank as number)
       : props.data.rank;
     const percentile = (rank / (props.total ?? 1)) * 100;
 

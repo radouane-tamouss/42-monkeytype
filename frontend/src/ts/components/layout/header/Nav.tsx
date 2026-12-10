@@ -1,4 +1,3 @@
-import { useQuery } from "@tanstack/solid-query";
 import {
   createMemo,
   createSignal,
@@ -10,7 +9,6 @@ import {
 import { usePendingConnectionsQuery } from "../../../collections/connections";
 import { createEffectOn } from "../../../hooks/effects";
 import { useRefWithUtils } from "../../../hooks/useRefWithUtils";
-import { getServerConfigurationQueryOptions } from "../../../queries/server-configuration";
 import { getUserData } from "../../../queries/user";
 import {
   getAccountButtonSpinner,
@@ -75,10 +73,6 @@ export function Nav(): JSXElement {
     return userData.inboxUnreadSize > 0;
   });
 
-  const serverConfig = useQuery(() => getServerConfigurationQueryOptions());
-  const showLoginButton = (): boolean =>
-    serverConfig.data?.users.signUp ?? true;
-
   return (
     <nav class={cn("z-5 flex w-full items-center gap-1 md:gap-2")}>
       <Button
@@ -111,6 +105,23 @@ export function Nav(): JSXElement {
         })}
         to="/leaderboards"
       />
+      <Button
+        variant="text"
+        fa={{
+          icon: "fa-gamepad",
+          fixedWidth: true,
+        }}
+        aria-label="play"
+        dataset={{
+          "data-nav-item": "play",
+        }}
+        class={cn({
+          "opacity-(--nav-focus-opacity)": isFocusMode(),
+        })}
+        to="/play"
+      >
+        <span class="hidden sm:inline">play</span>
+      </Button>
       <Button
         variant="text"
         fa={{
@@ -164,21 +175,20 @@ export function Nav(): JSXElement {
               animate={{ opacity: 1, duration: 125 }}
               exit={{ opacity: 0, duration: 125 }}
             >
-              <Show when={showLoginButton()}>
-                <Button
-                  variant="text"
-                  to="/login"
-                  dataset={{
-                    "data-nav-item": "login",
-                  }}
-                  fa={{
-                    icon: "fa-user",
-                    variant: "regular",
-                    fixedWidth: true,
-                  }}
-                  class={buttonClass()}
-                />
-              </Show>
+              <Button
+                variant="text"
+                to="/login"
+                aria-label="sign in"
+                dataset={{
+                  "data-nav-item": "login",
+                }}
+                fa={{
+                  icon: "fa-user",
+                  variant: "regular",
+                  fixedWidth: true,
+                }}
+                class={buttonClass()}
+              />
             </Anime>
           }
         >

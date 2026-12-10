@@ -1,3 +1,4 @@
+import { LeaderboardEntry } from "@monkeytype/schemas/leaderboards";
 import { noop, useQuery } from "@tanstack/solid-query";
 import {
   createEffect,
@@ -17,6 +18,7 @@ import { getServerConfigurationQueryOptions } from "../../../queries/server-conf
 import { getUserData, updateLbMemory } from "../../../queries/user";
 import {
   isFiltered,
+  LeaderboardType,
   pageSize,
   Selection,
 } from "../../../states/leaderboard-selection";
@@ -33,6 +35,12 @@ import { Title } from "./Title";
 import { useLeaderboardSearch } from "./useLeaderboardSearch";
 import { UserRank } from "./UserRank";
 
+function tableType(type: LeaderboardType): "speed" | "xp" | "attack" | "race" {
+  if (type === "weekly") return "xp";
+  if (type === "attack" || type === "race") return type;
+  return "speed";
+}
+
 export function LeaderboardPage(): JSXElement {
   const [scrollToUser, setScrollToUser] = createSignal(false);
   const {
@@ -43,13 +51,15 @@ export function LeaderboardPage(): JSXElement {
     setPage,
   } = useLeaderboardSearch();
 
-  //invalidate cache for daily and weekly lb on close
+  //invalidate cache for daily, weekly, attack and race lb on close
   onCleanup(() => {
     void queryClient.invalidateQueries({
       predicate: (query) =>
         query.queryKey.length >= 3 &&
         query.queryKey[1] === "leaderboard" &&
-        ["weekly", "daily"].includes(query.queryKey[2] as string),
+        ["weekly", "daily", "attack", "race"].includes(
+          query.queryKey[2] as string,
+        ),
     });
   });
 
@@ -109,7 +119,7 @@ export function LeaderboardPage(): JSXElement {
    */
   const userPage = () => {
     const userRank = isFiltered(getSelection())
-      ? rankQuery.data?.friendsRank
+      ? (rankQuery.data as LeaderboardEntry | null | undefined)?.friendsRank
       : rankQuery.data?.rank;
     if (userRank === undefined) return undefined;
     const page = Math.ceil(userRank / pageSize) - 1;
@@ -213,7 +223,7 @@ export function LeaderboardPage(): JSXElement {
 
               return (
                 <UserRank
-                  type={getSelection().type === "weekly" ? "xp" : "speed"}
+                  type={tableType(getSelection().type)}
                   data={rankQueryData()}
                   filtered={isFiltered(getSelection())}
                   total={entriesQueryData()?.count}
@@ -225,8 +235,10 @@ export function LeaderboardPage(): JSXElement {
                   isLbOptOut={getUserData()?.lbOptOut ?? false}
                   isBanned={getUserData()?.banned ?? false}
                   minTimeTyping={
-                    serverConfigurationQueryData()?.leaderboards
-                      .minTimeTyping ?? 0
+                    ["attack", "race"].includes(getSelection().type)
+                      ? 0
+                      : (serverConfigurationQueryData()?.leaderboards
+                          .minTimeTyping ?? 0)
                   }
                   userTimeTyping={getUserData()?.typingStats.timeTyping ?? 0}
                 />
@@ -270,7 +282,7 @@ export function LeaderboardPage(): JSXElement {
 
               <div>
                 <Table
-                  type={getSelection().type === "weekly" ? "xp" : "speed"}
+                  type={tableType(getSelection().type)}
                   entries={entriesQueryData()?.entries ?? []}
                   filtered={isFiltered(getSelection())}
                   scrollToUser={scrollToUser}

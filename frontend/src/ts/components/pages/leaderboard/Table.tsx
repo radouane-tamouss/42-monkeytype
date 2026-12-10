@@ -5,7 +5,17 @@ import {
 import { createColumnHelper, type RowData } from "@tanstack/solid-table";
 import { format as dateFormat } from "date-fns/format";
 import { formatDistanceToNow } from "date-fns/formatDistanceToNow";
-import { Accessor, createMemo, JSXElement, Show } from "solid-js";
+import {
+  Accessor,
+  createMemo,
+  JSXElement,
+  Match,
+  Show,
+  Switch,
+} from "solid-js";
+
+import type { AttackBoardEntry } from "../../../ape/attack";
+import type { RaceBoardEntry } from "../../../ape/race";
 
 import { getUserId } from "../../../auth/state";
 import { hasConnection } from "../../../collections/connections";
@@ -25,11 +35,12 @@ import { User } from "../../common/User";
 
 type SpeedEntry = LeaderboardEntry;
 type XpEntry = XpLeaderboardEntry;
-export type TableEntry = SpeedEntry | XpEntry;
+type AttackEntry = AttackBoardEntry;
+export type TableEntry = SpeedEntry | XpEntry | AttackEntry | RaceBoardEntry;
 
 export function Table(
   props: {
-    type: "speed" | "xp";
+    type: "speed" | "xp" | "attack" | "race";
     entries: TableEntry[];
     filtered: boolean;
     hideHeader?: true;
@@ -85,11 +96,43 @@ export function Table(
       addHeader: props.userOverride !== undefined && bp().xl,
     }),
   );
+  const attackColumns = createMemo(() =>
+    getAttackColumns({
+      userOverride: props.userOverride,
+      addHeader: props.userOverride !== undefined && bp().xl,
+    }),
+  );
+
+  const raceColumns = createMemo(() =>
+    getRaceColumns({
+      userOverride: props.userOverride,
+      addHeader: props.userOverride !== undefined && bp().xl,
+    }),
+  );
 
   return (
-    <Show
-      when={props.type === "speed"}
-      fallback={
+    <Switch>
+      <Match when={props.type === "race"}>
+        <DataTable
+          {...commonProps()}
+          columns={raceColumns()}
+          data={props.entries as RaceBoardEntry[]}
+          noDataRow={{
+            content: <NoEntriesFound />,
+          }}
+        />
+      </Match>
+      <Match when={props.type === "speed"}>
+        <DataTable
+          {...commonProps()}
+          columns={speedColumns()}
+          data={props.entries as LeaderboardEntry[]}
+          noDataRow={{
+            content: <NoEntriesFound />,
+          }}
+        />
+      </Match>
+      <Match when={props.type === "xp"}>
         <DataTable
           {...commonProps()}
           columns={xpColumns()}
@@ -98,17 +141,18 @@ export function Table(
             content: <NoEntriesFound />,
           }}
         />
-      }
-    >
-      <DataTable
-        {...commonProps()}
-        columns={speedColumns()}
-        data={props.entries as LeaderboardEntry[]}
-        noDataRow={{
-          content: <NoEntriesFound />,
-        }}
-      />
-    </Show>
+      </Match>
+      <Match when={props.type === "attack"}>
+        <DataTable
+          {...commonProps()}
+          columns={attackColumns()}
+          data={props.entries as AttackBoardEntry[]}
+          noDataRow={{
+            content: <NoEntriesFound />,
+          }}
+        />
+      </Match>
+    </Switch>
   );
 }
 
@@ -338,6 +382,124 @@ function getSpeedColumns({
   }
 
   //mark each column non sortable
+  return columns.map((it) => ({ ...it, enableSorting: false }));
+}
+
+function getAttackColumns({
+  userOverride,
+  addHeader,
+}: {
+  userOverride?: Accessor<JSXElement>;
+  addHeader?: boolean;
+}): DataTableColumnDef<AttackEntry>[] {
+  const defineColumn = createColumnHelper<DataTableFeatures, AttackEntry>()
+    .accessor;
+  const columns = [
+    rankColumn(false) as DataTableColumnDef<AttackEntry>,
+    userColumn({ userOverride }) as DataTableColumnDef<AttackEntry>,
+    ...defineResponsivePair<AttackEntry>()({
+      columns: [
+        {
+          path: "score",
+          header: "score",
+          format: (v) => (v < 1000 ? String(v) : abbreviateNumber(v)),
+        },
+        {
+          path: "wave",
+          header: "wave",
+          format: (v) => String(v),
+        },
+      ],
+      switchBreakpoint: "xl",
+      addHeader,
+    }),
+    ...defineResponsivePair<AttackEntry>()({
+      columns: [
+        {
+          path: "wpm",
+          header: getConfig.typingSpeedUnit,
+          format: (v) => formatTypingSpeed(v, { showDecimalPlaces: true }),
+        },
+        {
+          path: "acc",
+          header: "accuracy",
+          format: (v) => formatPercentage(v, { showDecimalPlaces: true }),
+        },
+      ],
+      switchBreakpoint: "xl",
+      addHeader,
+      mergedMeta: { breakpoint: "xs" },
+    }),
+    defineColumn("timestamp", {
+      header: "date",
+      cell: (info) =>
+        info.getValue() !== undefined ? (
+          addHeader ? (
+            wrapWithHeader({
+              value: dateFormat(info.getValue(), "dd MMM yyyy HH:mm"),
+              header: "date",
+              enabled: true,
+            })
+          ) : (
+            <div class="text-em-sm">
+              <div>{dateFormat(info.getValue(), "dd MMM yyyy")}</div>
+              <div class="text-sub">{dateFormat(info.getValue(), "HH:mm")}</div>
+            </div>
+          )
+        ) : (
+          ""
+        ),
+      meta: {
+        align: "right",
+      },
+    }),
+  ];
+
+  return columns.map((it) => ({ ...it, enableSorting: false }));
+}
+
+function getRaceColumns({
+  userOverride,
+  addHeader,
+}: {
+  userOverride?: Accessor<JSXElement>;
+  addHeader?: boolean;
+}): DataTableColumnDef<RaceBoardEntry>[] {
+  const defineColumn = createColumnHelper<DataTableFeatures, RaceBoardEntry>()
+    .accessor;
+  const columns = [
+    rankColumn(false) as DataTableColumnDef<RaceBoardEntry>,
+    userColumn({ userOverride }) as DataTableColumnDef<RaceBoardEntry>,
+    ...defineResponsivePair<RaceBoardEntry>()({
+      columns: [
+        {
+          path: "wpm",
+          header: getConfig.typingSpeedUnit,
+          format: (v) => formatTypingSpeed(v, { showDecimalPlaces: false }),
+        },
+        {
+          path: "acc",
+          header: "accuracy",
+          format: (v) => formatPercentage(v, { showDecimalPlaces: false }),
+        },
+      ],
+      switchBreakpoint: "xl",
+      addHeader,
+    }),
+    defineColumn("timestamp", {
+      header: "date",
+      cell: (info) => {
+        const value = dateFormat(info.getValue(), "dd MMM yyyy");
+        return addHeader
+          ? wrapWithHeader({ value, header: "date", enabled: true })
+          : value;
+      },
+      meta: {
+        align: "right",
+      },
+    }),
+  ];
+
   return columns.map((it) => ({ ...it, enableSorting: false }));
 }
 

@@ -24,6 +24,9 @@ import { FriendsPage } from "../components/pages/connections/FriendsPage";
 import { LeaderboardPage } from "../components/pages/leaderboard/LeaderboardPage";
 import { LoginPage } from "../components/pages/login/LoginPage";
 import { createRouterPage } from "../components/core/Page";
+import { AttackPage } from "../components/pages/play/AttackPage";
+import { RacePage } from "../components/pages/play/RacePage";
+import { PlayPage } from "../components/pages/play/PlayPage";
 import { ProfilePage } from "../components/pages/profile/ProfilePage";
 import { ProfileSearchPage } from "../components/pages/profile/ProfileSearchPage";
 import { SettingsPage } from "../components/pages/settings/SettingsPage";
@@ -73,6 +76,9 @@ export type PageName =
   | "accountSettings"
   | "friends"
   | "leaderboards"
+  | "play"
+  | "attack"
+  | "race"
   | "eventLogViewer";
 
 declare module "@tanstack/solid-router" {
@@ -250,6 +256,8 @@ const leaderboards = createRoute({
     mode: search.mode,
     mode2: search.mode2,
     language: search.language,
+    difficulty: search.difficulty,
+    words: search.words,
     yesterday: search.yesterday,
     lastWeek: search.lastWeek,
     friendsOnly: search.friendsOnly,
@@ -298,6 +306,30 @@ const about = createRoute({
     void queryClient.query(getTypingStatsQueryOptions()).catch(noop);
     void queryClient.query(getSpeedHistogramQueryOptions()).catch(noop);
   },
+});
+
+const play = createRoute({
+  getParentRoute: () => userDataRoute,
+  path: "/play",
+  staticData: { page: "play" },
+  component: createRouterPage(PlayPage),
+  beforeLoad: ({ context }) => signedInOnly(context.auth),
+});
+
+const attack = createRoute({
+  getParentRoute: () => userDataRoute,
+  path: "/play/attack",
+  staticData: { page: "attack" },
+  component: createRouterPage(AttackPage),
+  beforeLoad: ({ context }) => signedInOnly(context.auth),
+});
+
+const race = createRoute({
+  getParentRoute: () => userDataRoute,
+  path: "/play/race",
+  staticData: { page: "race" },
+  component: createRouterPage(RacePage),
+  beforeLoad: ({ context }) => signedInOnly(context.auth),
 });
 
 const settings = createRoute({
@@ -443,6 +475,9 @@ export const routeTree = root.addChildren([
     test,
     leaderboards,
     about,
+    play,
+    attack,
+    race,
     settings,
     login,
     account,

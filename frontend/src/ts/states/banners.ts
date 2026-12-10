@@ -14,7 +14,8 @@ export type Banner = {
       customContent?: undefined;
     }
   | {
-      customContent: JSXElement;
+      /** A function is called by the banner, inside the app's providers. */
+      customContent: JSXElement | (() => JSXElement);
       text?: undefined;
     }
 );

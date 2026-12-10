@@ -1,0 +1,149 @@
+.attack-shot {
+  stroke-dasharray: 0.12 1;
+  stroke-dashoffset: -0.88;
+  animation: attack-shot 110ms linear both;
+}
+
+@keyframes attack-shot {
+  from {
+    stroke-dashoffset: 0;
+  }
+
+  to {
+    stroke-dashoffset: -0.88;
+  }
+}
+
+.attack-impact {
+  animation: attack-impact 260ms ease-out both;
+}
+
+@keyframes attack-impact {
+  from {
+    transform: scale(0.35);
+    opacity: 1;
+  }
+
+  to {
+    transform: scale(2.2);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .attack-shot,
+  .attack-impact {
+    animation: none;
+  }
+}
+
+.attack-thruster {
+  transform-box: fill-box;
+  transform-origin: right;
+  animation: attack-thruster 180ms ease-in-out infinite alternate;
+}
+
+@keyframes attack-thruster {
+  to {
+    scale: 0.55 1;
+  }
+}
+
+.attack-explosion {
+  background-image: radial-gradient(
+    circle,
+    var(--text-color),
+    var(--main-color) 39%,
+    transparent 72%
+  );
+  animation: attack-explosion 370ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes attack-explosion {
+  0% {
+    scale: 0.45;
+  }
+
+  30% {
+    scale: 2;
+    opacity: 0.85;
+  }
+
+  100% {
+    scale: 2.6;
+    opacity: 0;
+  }
+}
+
+.attack-shockwave {
+  animation: attack-shockwave 480ms ease-out both;
+}
+
+@keyframes attack-shockwave {
+  from {
+    scale: 0.55;
+    opacity: 0.85;
+  }
+
+  to {
+    scale: 4;
+    opacity: 0;
+  }
+}
+
+.attack-smoke {
+  background-image: radial-gradient(circle, var(--sub-color), transparent 68%);
+  background-color: transparent;
+  animation: attack-smoke 600ms 30ms ease-out both;
+}
+
+@keyframes attack-smoke {
+  from {
+    scale: 0.75;
+    opacity: 0.45;
+  }
+
+  to {
+    translate: 0.45rem -0.65rem;
+    scale: 3.2;
+    opacity: 0;
+  }
+}
+
+.attack-debris {
+  clip-path: polygon(0 10%, 88% 0, 100% 58%, 35% 100%);
+  animation: attack-debris 560ms cubic-bezier(0.12, 0.67, 0.36, 1) both;
+}
+
+@keyframes attack-debris {
+  0% {
+    translate: 0;
+    rotate: 0deg;
+  }
+
+  50% {
+    opacity: 0.9;
+  }
+
+  100% {
+    translate: var(--reach);
+    rotate: 155deg;
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .attack-thruster,
+  .attack-explosion,
+  .attack-shockwave,
+  .attack-smoke,
+  .attack-debris {
+    animation: none;
+  }
+
+  .attack-shockwave,
+  .attack-smoke,
+  .attack-debris {
+    display: none;
+  }
+}

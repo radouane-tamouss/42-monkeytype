@@ -1,6 +1,7 @@
 import { JSXElement, Show } from "solid-js";
 
 import { getConfig } from "../../../config/store";
+import { getRoutePage } from "../../../states/router";
 import { isFocusMode } from "../../../states/test";
 import { cn } from "../../../utils/cn";
 import { CommandlineHotkey } from "../../core/hotkeys/CommandlineHotkey";
@@ -14,10 +15,12 @@ export function Keytips(): JSXElement {
           "opacity-0": isFocusMode(),
         })}
       >
-        <div class="flex items-center gap-2">
-          <QuickRestartHotkey />
-          <span>- restart test</span>
-        </div>
+        <Show when={!["play", "attack", "race"].includes(getRoutePage())}>
+          <div class="flex items-center gap-2">
+            <QuickRestartHotkey />
+            <span>- restart test</span>
+          </div>
+        </Show>
 
         <div class="flex items-center gap-2">
           <CommandlineHotkey />

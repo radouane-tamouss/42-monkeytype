@@ -21,6 +21,13 @@ export function Title(props: {
   onPreviousSelect: () => void;
 }): JSXElement {
   const title = createMemo(() => {
+    if (props.selection.type === "race") {
+      return `Race ${props.selection.words} Words Leaderboard`;
+    }
+    if (props.selection.type === "attack") {
+      return `Attack ${capitalizeFirstLetter(props.selection.difficulty)} Leaderboard`;
+    }
+
     const type =
       props.selection.type === "allTime"
         ? "All-time"
