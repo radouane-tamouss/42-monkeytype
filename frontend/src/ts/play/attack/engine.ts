@@ -1,3 +1,5 @@
+import type { AttackResult } from "@monkeytype/schemas/attack";
+
 import {
   ATTACK_DIFFICULTIES,
   SHIP_SPEED,
@@ -415,6 +417,25 @@ export class AttackEngine {
     this.launched += 1;
     return true;
   }
+}
+
+/** A finished game, as the leaderboard takes it. */
+export function toAttackRun(final: AttackSnapshot): AttackResult {
+  return {
+    difficulty: final.difficulty,
+    score: final.score,
+    wave: final.wave,
+    wpm:
+      final.elapsedMs === 0
+        ? 0
+        : Math.round((final.correctChars / 5) * (60_000 / final.elapsedMs)),
+    acc:
+      final.totalKeypresses === 0
+        ? 0
+        : Math.round((final.correctChars / final.totalKeypresses) * 100),
+    // frame times are fractional, the server takes whole milliseconds
+    elapsedMs: Math.max(Math.round(final.elapsedMs), 1),
+  };
 }
 
 /** Filter a language word list down to letters-only words in a length band. */

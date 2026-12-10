@@ -25,6 +25,7 @@ import {
   filterAttackWords,
   filterWordsOfLength,
   type AttackFx,
+  toAttackRun,
   type AttackSnapshot,
 } from "../../../play/attack/engine";
 import { getRestartKey, isRestartKey } from "../../../play/restart-key";
@@ -217,22 +218,7 @@ export function AttackPage(): JSXElement {
       });
       setNewBest(saved !== null);
       setBoardRank(null);
-      const acc =
-        final.totalKeypresses === 0
-          ? 0
-          : Math.round((final.correctChars / final.totalKeypresses) * 100);
-      const runWpm =
-        final.elapsedMs === 0
-          ? 0
-          : Math.round((final.correctChars / 5) * (60_000 / final.elapsedMs));
-      void submitAttackResult({
-        difficulty: final.difficulty,
-        score: final.score,
-        wave: final.wave,
-        wpm: runWpm,
-        acc,
-        elapsedMs: Math.max(final.elapsedMs, 1),
-      }).then((rank) => {
+      void submitAttackResult(toAttackRun(final)).then((rank) => {
         if (disposed) return;
         setBoardRank(rank);
       });

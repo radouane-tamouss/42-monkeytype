@@ -58,7 +58,7 @@ router.post("/result", async (req, res) => {
   }
 
   const run = body.data;
-  if (!isPlausible(run.score, run.wave, run.wpm, run.acc, run.elapsedMs)) {
+  if (!isPlausible(run.score, run.wpm, run.elapsedMs)) {
     res.status(422).json({ message: "Attack result failed validation" });
     return;
   }
@@ -102,19 +102,16 @@ router.post("/result", async (req, res) => {
   }
 });
 
-/** Soft ceilings so obvious cheats bounce without full replay. */
-function isPlausible(
-  score: number,
-  wave: number,
-  wpm: number,
-  acc: number,
-  elapsedMs: number,
-): boolean {
-  if (acc < 0 || acc > 100) return false;
+/**
+ * Soft ceilings so obvious cheats bounce without full replay. A word scores 10
+ * per letter plus 2 per word of combo, which the letters typed put a bound on.
+ */
+function isPlausible(score: number, wpm: number, elapsedMs: number): boolean {
   if (wpm > 350) return false;
-  if (score > wave * 800) return false;
   if (elapsedMs < 500) return false;
-  return true;
+  // wpm arrives rounded, so allow for one more
+  const chars = Math.ceil(((wpm + 1) * 5 * elapsedMs) / 60_000);
+  return score <= chars * (chars + 11);
 }
 
 export default router;
