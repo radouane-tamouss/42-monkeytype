@@ -19,7 +19,9 @@ export async function authenticatedFetch<T>(
       headers.set("Content-Type", "application/json");
     }
     const token = await getIdToken();
-    if (token !== null) headers.set("Authorization", `Bearer ${token}`);
+    // everything called through here needs an account, guests play locally
+    if (token === null) return null;
+    headers.set("Authorization", `Bearer ${token}`);
 
     const response = await fetch(new URL(path, envConfig.backendUrl), {
       ...init,

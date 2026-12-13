@@ -50,7 +50,16 @@ export type TableEntry =
 
 export function Table(
   props: {
-    type: "speed" | "xp" | "attack" | "race" | "nitro" | "spelling" | "sprint";
+    type:
+      | "speed"
+      | "xp"
+      | "attack"
+      | "race"
+      | "nitro"
+      | "spelling"
+      | "sprint"
+      /** a browser game: a score and nothing else */
+      | "score";
     entries: TableEntry[];
     filtered: boolean;
     hideHeader?: true;
@@ -129,7 +138,13 @@ export function Table(
 
   const gameColumns = createMemo(() =>
     getGameColumns({
-      scoreHeader: props.type === "sprint" ? "wpm" : "words",
+      scoreHeader:
+        props.type === "sprint"
+          ? "wpm"
+          : props.type === "score"
+            ? "score"
+            : "words",
+      accuracy: props.type !== "score",
       userOverride: props.userOverride,
       addHeader: props.userOverride !== undefined && bp().xl,
     }),
@@ -137,7 +152,13 @@ export function Table(
 
   return (
     <Switch>
-      <Match when={props.type === "spelling" || props.type === "sprint"}>
+      <Match
+        when={
+          props.type === "spelling" ||
+          props.type === "sprint" ||
+          props.type === "score"
+        }
+      >
         <DataTable
           {...commonProps()}
           columns={gameColumns()}
@@ -595,10 +616,12 @@ function getNitroColumns({
 
 function getGameColumns({
   scoreHeader,
+  accuracy,
   userOverride,
   addHeader,
 }: {
   scoreHeader: string;
+  accuracy: boolean;
   userOverride?: Accessor<JSXElement>;
   addHeader?: boolean;
 }): DataTableColumnDef<GameBoardEntry>[] {
@@ -637,7 +660,12 @@ function getGameColumns({
     }),
   ];
 
-  return columns.map((it) => ({ ...it, enableSorting: false }));
+  return columns
+    .filter(
+      (it) =>
+        accuracy || !("accessorKey" in it && it.accessorKey === "accuracy"),
+    )
+    .map((it) => ({ ...it, enableSorting: false }));
 }
 
 function getXpColumns({

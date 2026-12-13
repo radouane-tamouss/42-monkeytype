@@ -17,6 +17,8 @@ vi.mock("../../../src/dal/logs", () => ({
 }));
 vi.mock("../../../src/dal/games", () => ({
   saveScore: vi.fn().mockResolvedValue(true),
+  savePlay: vi.fn().mockResolvedValue(undefined),
+  getPlayBoard: vi.fn().mockResolvedValue({ entries: [], me: null }),
   getBoard: vi.fn().mockResolvedValue({ entries: [], me: { rank: 2 } }),
 }));
 
@@ -70,5 +72,21 @@ describe("game routes", () => {
 
   it("refuses a game it doesn't know", async () => {
     await request(app).post("/games/chess/start").expect(404);
+  });
+
+  it("keeps a browser game's score, if it could be a real one", async () => {
+    await request(app)
+      .post("/games/snake/score")
+      .send({ score: 120 })
+      .expect(200);
+    for (const score of [0, -5, 1.5, 10_000_000, "120"]) {
+      await request(app).post("/games/snake/score").send({ score }).expect(400);
+    }
+    await request(app)
+      .post("/games/sprint/score")
+      .send({ score: 120 })
+      .expect(404);
+    expect(GamesDAL.savePlay).toHaveBeenCalledTimes(1);
+    await request(app).get("/games/snake/scores?scope=daily").expect(200);
   });
 });

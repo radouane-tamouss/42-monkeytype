@@ -29,7 +29,22 @@ function getCollection(): ReturnType<typeof db.collection<GameScore>> {
   return db.collection<GameScore>("game_scores");
 }
 
+/** A student's best in a browser game on one day. */
+type PlayScore = {
+  uid: string;
+  game: string;
+  day: string;
+  score: number;
+  timestamp: number;
+};
+
+function getPlays(): ReturnType<typeof db.collection<PlayScore>> {
+  return db.collection<PlayScore>("play_scores");
+}
+
 export async function createIndicies(): Promise<void> {
+  await getPlays().createIndex({ uid: 1, game: 1, day: 1 }, { unique: true });
+  await getPlays().createIndex({ game: 1, day: 1, score: -1 });
   await getCollection().createIndex(
     { uid: 1, game: 1, level: 1, day: 1 },
     { unique: true },
@@ -78,6 +93,51 @@ export async function getBoard(
           ])
           .toArray();
 
+  return await rank(scores, uid);
+}
+
+export async function savePlay(play: PlayScore): Promise<void> {
+  const { uid, game, day, score, timestamp } = play;
+  // one write, so two results at once can't lose the better one
+  await getPlays().updateOne(
+    { uid, game, day },
+    { $max: { score }, $setOnInsert: { timestamp } },
+    { upsert: true },
+  );
+}
+
+export async function getPlayBoard(
+  game: string,
+  scope: NitroScope,
+  day: string,
+  uid: string,
+): Promise<GameBoard> {
+  const scores = await getPlays()
+    .aggregate<PlayScore>([
+      { $match: scope === "daily" ? { game, day } : { game } },
+      { $sort: { score: -1, timestamp: 1 } },
+      { $group: { _id: "$uid", best: { $first: "$$ROOT" } } },
+      { $replaceRoot: { newRoot: "$best" } },
+      { $sort: { score: -1, timestamp: 1 } },
+      { $limit: CANDIDATES },
+    ])
+    .toArray();
+  return await rank(
+    scores.map((it) => ({ ...it, accuracy: 0 })),
+    uid,
+  );
+}
+
+/** Names the students, leaving out those who can't be listed. */
+async function rank(
+  scores: {
+    uid: string;
+    score: number;
+    accuracy: number;
+    day: string;
+  }[],
+  uid: string,
+): Promise<GameBoard> {
   const users = await UserDAL.getUsersCollection()
     .find(
       { uid: { $in: scores.map((it) => it.uid) } },

@@ -149,19 +149,35 @@ describe("app shell routing", () => {
       expect(app.shownPage()).toBe("accountSettings");
     });
 
-    it.each([
-      "/leaderboards",
-      "/profile",
-      "/profile/bob",
-      "/play",
-      "/play/race",
-      "/play/attack",
-    ])("sends signed out visitors from %s to login", async (url) => {
-      const app = renderApp({ url, auth: "signedOut" });
+    it.each(["/leaderboards", "/profile", "/profile/bob"])(
+      "sends signed out visitors from %s to login",
+      async (url) => {
+        const app = renderApp({ url, auth: "signedOut" });
+        await app.settle();
+
+        expect(app.url()).toBe("/login");
+        expect(app.shownPage()).toBe("login");
+      },
+    );
+
+    it.each(["/play", "/play/race", "/play/attack"])(
+      "lets guests play on %s",
+      async (url) => {
+        const app = renderApp({ url, auth: "signedOut" });
+        await app.settle();
+
+        expect(app.url()).toBe(url);
+      },
+    );
+
+    it("sends old game leaderboard links to the games page", async () => {
+      const app = renderApp({
+        url: "/leaderboards?type=nitro&level=hard",
+        auth: "signedIn",
+      });
       await app.settle();
 
-      expect(app.url()).toBe("/login");
-      expect(app.shownPage()).toBe("login");
+      expect(app.url()).toBe("/leaderboards/games?game=nitro&level=hard");
     });
 
     it("opens the typing test when the user signs in on login", async () => {

@@ -1,14 +1,21 @@
-import { JSXElement } from "solid-js";
+import { SCORE_GAMES } from "@monkeytype/util/score-games";
+import { useLocation } from "@tanstack/solid-router";
+import { JSXElement, Show } from "solid-js";
 
+import { isAuthenticated } from "../../../auth/state";
 import { isFocusMode } from "../../../states/test";
 import { cn } from "../../../utils/cn";
 import { Button } from "../../common/Button";
 
-/** The play modes' counterpart of the typing test's config bar. */
-export function ConfigBar(props: {
-  game: "race" | "attack" | "nitro" | "spelling" | "sprint";
-  children?: JSXElement;
-}): JSXElement {
+/** A game's settings: the play modes' counterpart of the config bar. */
+export function ConfigBar(props: { children?: JSXElement }): JSXElement {
+  const location = useLocation();
+  /** the game in the address, if it is one without a button of its own */
+  const boardGame = (): string | undefined => {
+    const id = location().pathname.split("/").pop() ?? "";
+    return SCORE_GAMES.includes(id) ? id : undefined;
+  };
+
   return (
     <div
       class={cn(
@@ -16,44 +23,30 @@ export function ConfigBar(props: {
         { "pointer-events-none opacity-0": isFocusMode() },
       )}
     >
-      <nav aria-label="Game" class="flex rounded bg-sub-alt px-2">
-        <Button
-          variant="text"
-          to="/play/race"
-          class={cn("px-2 py-3", { "text-main": props.game === "race" })}
-          text="race"
-          fa={{ icon: "fa-flag-checkered", fixedWidth: true }}
-        />
-        <Button
-          variant="text"
-          to="/play/attack"
-          class={cn("px-2 py-3", { "text-main": props.game === "attack" })}
-          text="attack"
-          fa={{ icon: "fa-crosshairs", fixedWidth: true }}
-        />
-        <Button
-          variant="text"
-          to="/play/nitro"
-          class={cn("px-2 py-3", { "text-main": props.game === "nitro" })}
-          text="nitro"
-          fa={{ icon: "fa-bolt", fixedWidth: true }}
-        />
-        <Button
-          variant="text"
-          to="/play/spelling"
-          class={cn("px-2 py-3", { "text-main": props.game === "spelling" })}
-          text="spelling"
-          fa={{ icon: "fa-volume-up", fixedWidth: true }}
-        />
-        <Button
-          variant="text"
-          to="/play/sprint"
-          class={cn("px-2 py-3", { "text-main": props.game === "sprint" })}
-          text="c sprint"
-          fa={{ icon: "fa-code", fixedWidth: true }}
-        />
-      </nav>
       {props.children}
+      <Show when={boardGame()}>
+        {(game) => (
+          <div class="flex rounded bg-sub-alt px-2">
+            <Button
+              variant="text"
+              class="px-2 py-3"
+              to="/leaderboards/games"
+              search={{ game: game() }}
+              text="leaderboard"
+              fa={{ icon: "fa-crown", fixedWidth: true }}
+            />
+          </div>
+        )}
+      </Show>
+      <Show when={!isAuthenticated()}>
+        <Button
+          variant="text"
+          class="px-2 py-3"
+          to="/login"
+          text="sign in with 42 to save your scores"
+          fa={{ icon: "fa-crown", fixedWidth: true }}
+        />
+      </Show>
     </div>
   );
 }

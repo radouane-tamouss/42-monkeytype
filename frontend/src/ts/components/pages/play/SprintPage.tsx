@@ -17,7 +17,6 @@ import {
 import { beginGame, startGame, submitGame } from "../../../ape/games";
 import { getRestartKey, isRestartKey } from "../../../play/restart-key";
 import { getSprintBest, saveSprintBest } from "../../../play/sprint/best";
-import { toLeaderboardSearch } from "../../../states/leaderboard-selection";
 import { setFocusMode } from "../../../states/test";
 import { cn } from "../../../utils/cn";
 import { Button } from "../../common/Button";
@@ -215,18 +214,12 @@ export function SprintPage(): JSXElement {
 
   return (
     <div class="content-grid grid content-start gap-8">
-      <ConfigBar game="sprint">
+      <ConfigBar>
         <Button
           variant="text"
           class="px-2 py-3"
-          to="/leaderboards"
-          search={toLeaderboardSearch({
-            type: "sprint",
-            level: "normal",
-            scope: "daily",
-            friendsOnly: false,
-            previous: false,
-          })}
+          to="/leaderboards/games"
+          search={{ game: "sprint" }}
           text="leaderboard"
           fa={{ icon: "fa-crown", fixedWidth: true }}
         />

@@ -12,6 +12,7 @@ import {
   SPELLING_MIN_ANSWER_MS,
   replaySpelling,
 } from "@monkeytype/util/spelling";
+import { isScore, SCORE_GAMES } from "@monkeytype/util/score-games";
 import { replaySprint, sprintKeyProblems } from "@monkeytype/util/sprint";
 import { Request, Response, Router } from "express";
 
@@ -43,6 +44,62 @@ async function context(
   }
   return { uid, game: game.data };
 }
+
+/** The signed in student and a browser game, or an answered request. */
+async function playContext(
+  req: Request,
+  res: Response,
+): Promise<{ uid: string; game: string } | undefined> {
+  const uid = await requireUid(req, res);
+  if (uid === undefined) return undefined;
+  const game = req.params["game"];
+  if (typeof game !== "string" || !SCORE_GAMES.includes(game)) {
+    res.status(404).json({ message: "No such game" });
+    return undefined;
+  }
+  return { uid, game };
+}
+
+/**
+ * A score from a browser game. Unlike spelling and sprint nothing is replayed,
+ * so these boards are only as honest as the browser.
+ */
+router.post("/:game/score", async (req, res) => {
+  const it = await playContext(req, res);
+  if (it === undefined) return;
+
+  const score = (req.body as { score?: unknown } | undefined)?.score;
+  if (!isScore(score)) {
+    res.status(400).json({ message: "Invalid score" });
+    return;
+  }
+  const now = Date.now();
+  await GamesDAL.savePlay({
+    ...it,
+    day: getDay(now),
+    score,
+    timestamp: now,
+  });
+  res.json({ message: "Score saved", data: null });
+});
+
+router.get("/:game/scores", async (req, res) => {
+  const it = await playContext(req, res);
+  if (it === undefined) return;
+
+  const scope = NitroScopeSchema.safeParse(req.query["scope"]);
+  if (!scope.success) {
+    res.status(400).json({ message: "Invalid leaderboard" });
+    return;
+  }
+  const data = await GamesDAL.getPlayBoard(
+    it.game,
+    scope.data,
+    getDay(),
+    it.uid,
+  );
+  res.json({ message: "Leaderboard retrieved", data });
+});
 
 router.post("/:game/start", async (req, res) => {
   const it = await context(req, res);

@@ -2,10 +2,10 @@ import { RaceWordCount } from "@monkeytype/schemas/race";
 import { createSignal, JSXElement, onCleanup, onMount, Show } from "solid-js";
 
 import { submitRaceResult } from "../../../ape/race";
+import { isAuthenticated } from "../../../auth/state";
 import { RaceDifficulty, RaceEngine } from "../../../play/race/engine";
 import { pickRaceWords } from "../../../play/race/words";
 import { getRestartKey, isRestartKey } from "../../../play/restart-key";
-import { toLeaderboardSearch } from "../../../states/leaderboard-selection";
 import { setFocusMode } from "../../../states/test";
 import { cn } from "../../../utils/cn";
 import { Button } from "../../common/Button";
@@ -110,7 +110,7 @@ function SoloRace(props: { modes: JSXElement }): JSXElement {
 
   return (
     <div class="content-grid grid content-start gap-8">
-      <ConfigBar game="race">
+      <ConfigBar>
         {props.modes}
         <ConfigGroup
           label="Opponents"
@@ -230,13 +230,8 @@ function SoloRace(props: { modes: JSXElement }): JSXElement {
         />
         <Button
           variant="text"
-          to="/leaderboards"
-          search={toLeaderboardSearch({
-            type: "race",
-            words: `${wordCount()}`,
-            friendsOnly: false,
-            previous: false,
-          })}
+          to="/leaderboards/games"
+          search={{ game: "race", level: `${wordCount()}` }}
           text="leaderboard"
           fa={{ icon: "fa-crown", fixedWidth: true }}
         />
@@ -251,13 +246,16 @@ function SoloRace(props: { modes: JSXElement }): JSXElement {
 // oxlint-disable-next-line monkeytype-rules/one-component-per-file
 export function RacePage(): JSXElement {
   const [mode, setMode] = createSignal<"computer" | "multiplayer">("computer");
+  // racing other people needs an account
   const modes = (): JSXElement => (
-    <ConfigGroup
-      label="Opponent type"
-      options={["computer", "multiplayer"] as const}
-      value={mode()}
-      onSelect={setMode}
-    />
+    <Show when={isAuthenticated()}>
+      <ConfigGroup
+        label="Opponent type"
+        options={["computer", "multiplayer"] as const}
+        value={mode()}
+        onSelect={setMode}
+      />
+    </Show>
   );
 
   return (

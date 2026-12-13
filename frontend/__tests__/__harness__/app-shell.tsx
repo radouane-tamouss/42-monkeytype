@@ -314,6 +314,10 @@ vi.mock(
   "../../src/ts/components/pages/leaderboard/LeaderboardPage",
   stubPage("LeaderboardPage"),
 );
+vi.mock(
+  "../../src/ts/components/pages/leaderboard/GameLeaderboardsPage",
+  stubPage("GameLeaderboardsPage"),
+);
 vi.mock("../../src/ts/components/pages/login/LoginPage", stubPage("LoginPage"));
 vi.mock(
   "../../src/ts/components/pages/profile/ProfilePage",

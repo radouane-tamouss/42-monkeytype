@@ -203,6 +203,110 @@ export function AboutPage(): JSXElement {
             />
             : type C code for 60 seconds
           </li>
+          <li>
+            <Button
+              variant="text"
+              text="Chain pop"
+              to="/play/chain"
+              class="p-0"
+            />
+            : pop colour groups by typing their words
+          </li>
+          <li>
+            <Button
+              variant="text"
+              text="Word snake"
+              to="/play/snake"
+              class="p-0"
+            />
+            : steer a snake by typing
+          </li>
+          <li>
+            <Button
+              variant="text"
+              text="Word tower"
+              to="/play/tower"
+              class="p-0"
+            />
+            : time your last letter to stack blocks
+          </li>
+          <li>
+            <Button
+              variant="text"
+              text="Word sweeper"
+              to="/play/sweeper"
+              class="p-0"
+            />
+            : open a minefield by typing
+          </li>
+          <li>
+            <Button
+              variant="text"
+              text="Word bomb"
+              to="/play/bomb"
+              class="p-0"
+            />
+            : beat the fuse with a word holding its letters
+          </li>
+          <li>
+            <Button
+              variant="text"
+              text="Word dungeon"
+              to="/play/dungeon"
+              class="p-0"
+            />
+            : fight monsters floor after floor by typing
+          </li>
+          <li>
+            <Button
+              variant="text"
+              text="Word guess"
+              to="/play/guess"
+              class="p-0"
+            />
+            : find the hidden word, one after another
+          </li>
+          <li>
+            <Button
+              variant="text"
+              text="Last letter"
+              to="/play/last-letter"
+              class="p-0"
+            />
+            : chain words end to start against the clock
+          </li>
+          <li>
+            <Button
+              variant="text"
+              text="Word memory"
+              to="/play/memory"
+              class="p-0"
+            />
+            : type the words back from memory
+          </li>
+          <li>
+            <Button
+              variant="text"
+              text="Word scramble"
+              to="/play/scramble"
+              class="p-0"
+            />
+            : unjumble words against the clock
+          </li>
+          <li>
+            <Button variant="text" text="More games" to="/play" class="p-0" />:
+            thirty quick ones, from mirrored words to binary
+          </li>
+          <li>
+            <Button
+              variant="text"
+              text="Games leaderboards"
+              to="/leaderboards/games"
+              class="p-0"
+            />
+            : see who played each game, today or all time
+          </li>
+          <li>Every game can be played without signing in</li>
         </ul>
         <p>
           Want more?{" "}

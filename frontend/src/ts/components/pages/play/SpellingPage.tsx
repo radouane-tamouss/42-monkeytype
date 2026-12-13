@@ -8,10 +8,10 @@ import {
 import { createSignal, For, JSXElement, onCleanup, Show } from "solid-js";
 
 import { beginGame, startGame, submitGame } from "../../../ape/games";
+import { isAuthenticated } from "../../../auth/state";
 import { getRestartKey, isRestartKey } from "../../../play/restart-key";
 import { speakWord, stopSpeaking } from "../../../play/speak";
 import { getSpellingBest, saveSpellingBest } from "../../../play/spelling/best";
-import { toLeaderboardSearch } from "../../../states/leaderboard-selection";
 import { setFocusMode } from "../../../states/test";
 import { cn } from "../../../utils/cn";
 import { Button } from "../../common/Button";
@@ -78,8 +78,11 @@ export function SpellingPage(): JSXElement {
     const issued = await startGame("spelling", difficulty());
     if (id !== round) return;
     ranked = issued !== null;
-    if (!ranked) setError("Can't reach the server, this game won't be ranked");
-    else void beginGame("spelling");
+    if (ranked) {
+      void beginGame("spelling");
+    } else if (isAuthenticated()) {
+      setError("Can't reach the server, this game won't be ranked");
+    }
     game = createSpellingGame(
       issued?.seed ?? Math.floor(Math.random() * 2 ** 31),
       difficulty(),
@@ -148,7 +151,7 @@ export function SpellingPage(): JSXElement {
 
   return (
     <div class="content-grid grid content-start gap-8">
-      <ConfigBar game="spelling">
+      <ConfigBar>
         <ConfigGroup
           label="Difficulty"
           options={["easy", "normal", "hard"] as const}
@@ -161,14 +164,8 @@ export function SpellingPage(): JSXElement {
         <Button
           variant="text"
           class="px-2 py-3"
-          to="/leaderboards"
-          search={toLeaderboardSearch({
-            type: "spelling",
-            level: difficulty(),
-            scope: "daily",
-            friendsOnly: false,
-            previous: false,
-          })}
+          to="/leaderboards/games"
+          search={{ game: "spelling", level: difficulty() }}
           text="leaderboard"
           fa={{ icon: "fa-crown", fixedWidth: true }}
         />

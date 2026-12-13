@@ -48,4 +48,5 @@ jobs:
           VERCEL_PROJECT_ID: ${{ vars.VERCEL_PROJECT_ID }}
         run: |
           cp docker/42/vercel.json frontend/dist/vercel.json
+          node frontend/scripts/seo.ts frontend/dist https://monkeytype-42.vercel.app
           npx --yes vercel@68 deploy frontend/dist --prod --yes --token "$VERCEL_TOKEN"

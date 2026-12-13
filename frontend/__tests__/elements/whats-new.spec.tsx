@@ -16,7 +16,7 @@ import { getBanners } from "../../src/ts/states/banners";
 vi.mock("../../src/ts/states/test", () => ({ isFocusMode: () => false }));
 
 describe("what's new banner", () => {
-  it("links to nitro and the about page, and stays closed once dismissed", async () => {
+  it("links to the games, their boards and the about page, and stays closed once dismissed", async () => {
     const router = createRouter({
       routeTree: createRootRoute(),
       history: createMemoryHistory(),
@@ -30,7 +30,8 @@ describe("what's new banner", () => {
 
     const hrefOf = (name: string): string | null =>
       screen.getByRole("link", { name }).getAttribute("href");
-    expect(hrefOf("Nitro")).toBe("/play/nitro");
+    expect(hrefOf("40+ typing games")).toBe("/play");
+    expect(hrefOf("leaderboard")).toBe("/leaderboards/games");
     expect(hrefOf("See what's new")).toBe("/about");
 
     await userEvent.click(screen.getByRole("button"));

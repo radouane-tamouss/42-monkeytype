@@ -21,6 +21,12 @@ export function LoginPage(): JSXElement {
           class="w-full p-3"
           onClick={() => startFtLogin()}
         />
+        <Button
+          variant="text"
+          to="/play"
+          text="or play free typing games, no account needed"
+          fa={{ icon: "fa-gamepad" }}
+        />
       </div>
     </div>
   );

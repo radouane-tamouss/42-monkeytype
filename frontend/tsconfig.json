@@ -8,6 +8,8 @@
     "allowUmdGlobalAccess": true,
     "target": "ES6",
     "noEmit": true,
+    // the scripts run on plain node, which needs the extension
+    "allowImportingTsExtensions": true,
     "jsx": "preserve",
     "jsxImportSource": "solid-js",
     "paths": {

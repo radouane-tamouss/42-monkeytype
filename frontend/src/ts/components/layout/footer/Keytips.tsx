@@ -17,9 +17,25 @@ export function Keytips(): JSXElement {
       >
         <Show
           when={
-            !["play", "attack", "race", "nitro", "spelling", "sprint"].includes(
-              getRoutePage(),
-            )
+            ![
+              "play",
+              "attack",
+              "race",
+              "nitro",
+              "spelling",
+              "sprint",
+              "chain",
+              "snake",
+              "tower",
+              "sweeper",
+              "bomb",
+              "dungeon",
+              "guess",
+              "lastletter",
+              "memory",
+              "scramble",
+              "arcade",
+            ].includes(getRoutePage())
           }
         >
           <div class="flex items-center gap-2">

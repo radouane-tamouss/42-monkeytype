@@ -29,7 +29,6 @@ import {
   type AttackSnapshot,
 } from "../../../play/attack/engine";
 import { getRestartKey, isRestartKey } from "../../../play/restart-key";
-import { toLeaderboardSearch } from "../../../states/leaderboard-selection";
 import { setFocusMode } from "../../../states/test";
 import { cn } from "../../../utils/cn";
 import { getLanguage } from "../../../utils/json-data";
@@ -364,7 +363,7 @@ export function AttackPage(): JSXElement {
 
   return (
     <div class="content-grid grid content-start gap-6">
-      <ConfigBar game="attack">
+      <ConfigBar>
         <ConfigGroup
           label="Difficulty"
           options={["easy", "normal", "expert"] as const}
@@ -389,13 +388,8 @@ export function AttackPage(): JSXElement {
           <Button
             variant="text"
             class="px-2 py-3"
-            to="/leaderboards"
-            search={toLeaderboardSearch({
-              type: "attack",
-              difficulty: getMenuDifficulty(),
-              friendsOnly: false,
-              previous: false,
-            })}
+            to="/leaderboards/games"
+            search={{ game: "attack", level: getMenuDifficulty() }}
             text="leaderboard"
             fa={{ icon: "fa-crown", fixedWidth: true }}
           />

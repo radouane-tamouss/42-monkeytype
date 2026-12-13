@@ -11,6 +11,7 @@ import { setFocusMode } from "../states/test";
 import type { PageName } from "./routes";
 import { updateTitle } from "../utils/misc";
 import { capitalizeFirstLetterOfEachWord } from "../utils/strings";
+import { applySeo } from "../utils/seo";
 import { createRouterAuth } from "./create-router-auth";
 import { createAppRouter } from "./create-router";
 import { setRouter } from "./instance";
@@ -49,7 +50,7 @@ router.subscribe("onResolved", () => {
   if (page === prevPage) return;
   prevPage = page;
 
-  updatePageTitle(page);
+  if (!applySeo(window.location.pathname)) updatePageTitle(page);
   setFocusMode(false);
 });
 

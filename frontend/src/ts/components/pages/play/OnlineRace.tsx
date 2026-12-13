@@ -238,7 +238,7 @@ export function OnlineRace(props: {
 
   return (
     <div class="content-grid grid content-start gap-8">
-      <ConfigBar game="race">{props.modes}</ConfigBar>
+      <ConfigBar>{props.modes}</ConfigBar>
 
       <div class="flex flex-col gap-8 lg:flex-row">
         <aside class="flex w-full shrink-0 flex-col gap-4 lg:w-60">

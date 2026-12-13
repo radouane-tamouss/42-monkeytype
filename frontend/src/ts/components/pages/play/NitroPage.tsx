@@ -26,9 +26,9 @@ import {
   startNitroRace,
   submitNitroRun,
 } from "../../../ape/nitro";
+import { isAuthenticated } from "../../../auth/state";
 import { NitroAudio } from "../../../play/nitro/audio";
 import { getRestartKey, isRestartKey } from "../../../play/restart-key";
-import { toLeaderboardSearch } from "../../../states/leaderboard-selection";
 import { setFocusMode } from "../../../states/test";
 import { cn } from "../../../utils/cn";
 import { Button } from "../../common/Button";
@@ -163,7 +163,7 @@ export function NitroPage(): JSXElement {
     const saved = await submitNitroRun({ keys });
     if (id !== round) return;
     setResult(saved);
-    setFailed(saved === null);
+    setFailed(saved === null && isAuthenticated());
   };
 
   const loop = (): void => {
@@ -228,7 +228,15 @@ export function NitroPage(): JSXElement {
     crashesHeard = 0;
     nearMissesHeard = 0;
     audio.stopEngine();
-    const today = await startNitroRace(difficulty());
+    // a guest's road is made here, and isn't ranked
+    const today = isAuthenticated()
+      ? await startNitroRace(difficulty())
+      : {
+          day: "",
+          difficulty: difficulty(),
+          seed: Math.floor(Math.random() * 2 ** 31),
+          bestM: null,
+        };
     if (id !== round) return;
     setDaily(today);
     if (today === null) {
@@ -320,7 +328,7 @@ export function NitroPage(): JSXElement {
 
   return (
     <div class="content-grid grid content-start gap-8">
-      <ConfigBar game="nitro">
+      <ConfigBar>
         <ConfigGroup
           label="Difficulty"
           options={["easy", "normal", "hard"] as const}
@@ -349,14 +357,8 @@ export function NitroPage(): JSXElement {
           <Button
             variant="text"
             class="px-2 py-3"
-            to="/leaderboards"
-            search={toLeaderboardSearch({
-              type: "nitro",
-              level: difficulty(),
-              scope: "daily",
-              friendsOnly: false,
-              previous: false,
-            })}
+            to="/leaderboards/games"
+            search={{ game: "nitro", level: difficulty() }}
             text="leaderboard"
             fa={{ icon: "fa-crown", fixedWidth: true }}
           />

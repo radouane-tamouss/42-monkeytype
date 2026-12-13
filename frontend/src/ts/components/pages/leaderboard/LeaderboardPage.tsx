@@ -26,6 +26,8 @@ import {
 import { cn } from "../../../utils/cn";
 import { scrollToTop } from "../../../utils/misc";
 import AsyncContent from "../../common/AsyncContent";
+import { Button } from "../../common/Button";
+import { Fa } from "../../common/Fa";
 import { LoadingCircle } from "../../common/LoadingCircle";
 import { Separator } from "../../common/Separator";
 import { Navigation } from "./Navigation";
@@ -189,6 +191,16 @@ export function LeaderboardPage(): JSXElement {
       </div>
 
       <div class="flex w-full flex-1 flex-col gap-8">
+        <div class="flex flex-wrap items-center gap-x-2 rounded-xl bg-sub-alt p-4 text-sub">
+          <Fa icon="fa-gamepad" class="text-main" />
+          <span>Looking for the games? They have their own page:</span>
+          <Button
+            variant="text"
+            class="p-0"
+            to="/leaderboards/games"
+            text="games leaderboards"
+          />
+        </div>
         <Title
           selection={getSelection()}
           onPreviousSelect={() =>

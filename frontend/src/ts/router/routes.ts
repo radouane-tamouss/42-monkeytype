@@ -1,3 +1,5 @@
+import { z } from "zod";
+import { NitroScopeSchema } from "@monkeytype/schemas/nitro";
 // The route tree: every page with its guards and loaders
 
 import { noop, type QueryClient } from "@tanstack/solid-query";
@@ -25,9 +27,21 @@ import { LeaderboardPage } from "../components/pages/leaderboard/LeaderboardPage
 import { LoginPage } from "../components/pages/login/LoginPage";
 import { createRouterPage } from "../components/core/Page";
 import { SprintPage } from "../components/pages/play/SprintPage";
+import { ChainPage } from "../components/pages/play/ChainPage";
+import { TowerPage } from "../components/pages/play/TowerPage";
+import { SweeperPage } from "../components/pages/play/SweeperPage";
+import { BombPage } from "../components/pages/play/BombPage";
+import { DungeonPage } from "../components/pages/play/DungeonPage";
+import { GuessPage } from "../components/pages/play/GuessPage";
+import { LastLetterPage } from "../components/pages/play/LastLetterPage";
+import { MemoryPage } from "../components/pages/play/MemoryPage";
+import { ScramblePage } from "../components/pages/play/ScramblePage";
+import { ArcadePage } from "../components/pages/play/ArcadePage";
+import { GameLeaderboardsPage } from "../components/pages/leaderboard/GameLeaderboardsPage";
 import { AttackPage } from "../components/pages/play/AttackPage";
 import { NitroPage } from "../components/pages/play/NitroPage";
 import { RacePage } from "../components/pages/play/RacePage";
+import { SnakePage } from "../components/pages/play/SnakePage";
 import { SpellingPage } from "../components/pages/play/SpellingPage";
 import { PlayPage } from "../components/pages/play/PlayPage";
 import { ProfilePage } from "../components/pages/profile/ProfilePage";
@@ -85,6 +99,18 @@ export type PageName =
   | "nitro"
   | "spelling"
   | "sprint"
+  | "chain"
+  | "snake"
+  | "tower"
+  | "sweeper"
+  | "bomb"
+  | "dungeon"
+  | "guess"
+  | "lastletter"
+  | "memory"
+  | "scramble"
+  | "arcade"
+  | "gameLeaderboards"
   | "eventLogViewer";
 
 declare module "@tanstack/solid-router" {
@@ -264,6 +290,8 @@ const leaderboards = createRoute({
     language: search.language,
     difficulty: search.difficulty,
     words: search.words,
+    level: search.level,
+    scope: search.scope,
     yesterday: search.yesterday,
     lastWeek: search.lastWeek,
     friendsOnly: search.friendsOnly,
@@ -272,6 +300,26 @@ const leaderboards = createRoute({
   }),
   beforeLoad: ({ context, search }) => {
     signedInOnly(context.auth);
+    // the games have their own page, old links go there
+    const { type } = search;
+    if (
+      type === "attack" ||
+      type === "race" ||
+      type === "nitro" ||
+      type === "spelling" ||
+      type === "sprint"
+    ) {
+      redirect({
+        to: "/leaderboards/games",
+        search: {
+          game: type,
+          level: search.level ?? search.difficulty ?? search.words,
+          scope: search.scope,
+        },
+        replace: true,
+        throw: true,
+      });
+    }
     const missing = getMissingLeaderboardSearch(search);
     if (missing !== undefined) {
       redirect({
@@ -319,7 +367,6 @@ const play = createRoute({
   path: "/play",
   staticData: { page: "play" },
   component: createRouterPage(PlayPage),
-  beforeLoad: ({ context }) => signedInOnly(context.auth),
 });
 
 const attack = createRoute({
@@ -327,7 +374,6 @@ const attack = createRoute({
   path: "/play/attack",
   staticData: { page: "attack" },
   component: createRouterPage(AttackPage),
-  beforeLoad: ({ context }) => signedInOnly(context.auth),
 });
 
 const race = createRoute({
@@ -335,7 +381,6 @@ const race = createRoute({
   path: "/play/race",
   staticData: { page: "race" },
   component: createRouterPage(RacePage),
-  beforeLoad: ({ context }) => signedInOnly(context.auth),
 });
 
 const nitro = createRoute({
@@ -343,7 +388,6 @@ const nitro = createRoute({
   path: "/play/nitro",
   staticData: { page: "nitro" },
   component: createRouterPage(NitroPage),
-  beforeLoad: ({ context }) => signedInOnly(context.auth),
 });
 
 const spelling = createRoute({
@@ -351,7 +395,6 @@ const spelling = createRoute({
   path: "/play/spelling",
   staticData: { page: "spelling" },
   component: createRouterPage(SpellingPage),
-  beforeLoad: ({ context }) => signedInOnly(context.auth),
 });
 
 const sprint = createRoute({
@@ -359,6 +402,95 @@ const sprint = createRoute({
   path: "/play/sprint",
   staticData: { page: "sprint" },
   component: createRouterPage(SprintPage),
+});
+
+const chain = createRoute({
+  getParentRoute: () => userDataRoute,
+  path: "/play/chain",
+  staticData: { page: "chain" },
+  component: createRouterPage(ChainPage),
+});
+
+const snake = createRoute({
+  getParentRoute: () => userDataRoute,
+  path: "/play/snake",
+  staticData: { page: "snake" },
+  component: createRouterPage(SnakePage),
+});
+
+const tower = createRoute({
+  getParentRoute: () => userDataRoute,
+  path: "/play/tower",
+  staticData: { page: "tower" },
+  component: createRouterPage(TowerPage),
+});
+
+const sweeper = createRoute({
+  getParentRoute: () => userDataRoute,
+  path: "/play/sweeper",
+  staticData: { page: "sweeper" },
+  component: createRouterPage(SweeperPage),
+});
+
+const bomb = createRoute({
+  getParentRoute: () => userDataRoute,
+  path: "/play/bomb",
+  staticData: { page: "bomb" },
+  component: createRouterPage(BombPage),
+});
+
+const dungeon = createRoute({
+  getParentRoute: () => userDataRoute,
+  path: "/play/dungeon",
+  staticData: { page: "dungeon" },
+  component: createRouterPage(DungeonPage),
+});
+
+const guess = createRoute({
+  getParentRoute: () => userDataRoute,
+  path: "/play/guess",
+  staticData: { page: "guess" },
+  component: createRouterPage(GuessPage),
+});
+
+const lastLetter = createRoute({
+  getParentRoute: () => userDataRoute,
+  path: "/play/last-letter",
+  staticData: { page: "lastletter" },
+  component: createRouterPage(LastLetterPage),
+});
+
+const memory = createRoute({
+  getParentRoute: () => userDataRoute,
+  path: "/play/memory",
+  staticData: { page: "memory" },
+  component: createRouterPage(MemoryPage),
+});
+
+const scramble = createRoute({
+  getParentRoute: () => userDataRoute,
+  path: "/play/scramble",
+  staticData: { page: "scramble" },
+  component: createRouterPage(ScramblePage),
+});
+
+const arcade = createRoute({
+  getParentRoute: () => userDataRoute,
+  path: "/play/arcade/$game",
+  staticData: { page: "arcade" },
+  component: createRouterPage(ArcadePage),
+});
+
+const gameLeaderboards = createRoute({
+  getParentRoute: () => userDataRoute,
+  path: "/leaderboards/games",
+  validateSearch: z.object({
+    game: z.string().optional().catch(undefined),
+    level: z.string().optional().catch(undefined),
+    scope: NitroScopeSchema.optional().catch(undefined),
+  }),
+  staticData: { page: "gameLeaderboards" },
+  component: createRouterPage(GameLeaderboardsPage),
   beforeLoad: ({ context }) => signedInOnly(context.auth),
 });
 
@@ -511,6 +643,18 @@ export const routeTree = root.addChildren([
     nitro,
     spelling,
     sprint,
+    chain,
+    snake,
+    tower,
+    sweeper,
+    bomb,
+    dungeon,
+    guess,
+    lastLetter,
+    memory,
+    scramble,
+    arcade,
+    gameLeaderboards,
     settings,
     login,
     account,

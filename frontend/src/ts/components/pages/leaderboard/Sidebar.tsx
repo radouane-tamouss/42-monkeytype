@@ -1,11 +1,10 @@
-import { AttackDifficulty } from "@monkeytype/schemas/attack";
 import { ValidModeRule } from "@monkeytype/schemas/configuration";
 import { Language } from "@monkeytype/schemas/languages";
 import { defaultTimeModes, Mode } from "@monkeytype/schemas/shared";
 import { Accessor, For, JSXElement, Show } from "solid-js";
 
 import { isAuthenticated } from "../../../auth/state";
-import { isTyping, Selection } from "../../../states/leaderboard-selection";
+import { Selection } from "../../../states/leaderboard-selection";
 import { FaSolidIcon } from "../../../types/font-awesome";
 import { Button } from "../../common/Button";
 
@@ -42,11 +41,7 @@ export function Sidebar(props: {
   };
 
   const selectType = (type: Selection["type"]) => {
-    if (type === "nitro" || type === "spelling" || type === "sprint") {
-      updateSelection({ type, level: props.selection().level ?? "normal" });
-      return;
-    }
-    updateSelection({ type, level: undefined, scope: undefined });
+    updateSelection({ type });
   };
 
   const selectMode = (value: ModeSelect) => {
@@ -56,19 +51,6 @@ export function Sidebar(props: {
   const selectLanguage = (language: Language) => {
     updateSelection({ language });
   };
-  const selectDifficulty = (difficulty: AttackDifficulty) => {
-    updateSelection({ difficulty });
-  };
-  const selectWords = (words: "10" | "25" | "50") => {
-    updateSelection({ words });
-  };
-  const selectLevel = (level: "easy" | "normal" | "hard") => {
-    updateSelection({ level });
-  };
-  const selectScope = (scope: "daily" | "alltime") => {
-    updateSelection({ scope });
-  };
-  const hasOwnBoard = (): boolean => !isTyping(props.selection());
   const selectPlayers = (players: Players) => {
     updateSelection({
       friendsOnly: players === "friends",
@@ -109,19 +91,7 @@ export function Sidebar(props: {
           { id: "daily", text: "daily", icon: "fa-sun" },
         ]}
       />
-      <div class="-mb-2 text-center text-em-sm text-sub">games</div>
-      <Group
-        selected={props.selection().type}
-        onSelect={selectType}
-        items={[
-          { id: "attack", text: "attack", icon: "fa-crosshairs" },
-          { id: "race", text: "race", icon: "fa-flag-checkered" },
-          { id: "nitro", text: "nitro", icon: "fa-bolt" },
-          { id: "spelling", text: "spelling", icon: "fa-volume-up" },
-          { id: "sprint", text: "c sprint", icon: "fa-code" },
-        ]}
-      />
-      <Show when={isAuthenticated() && !hasOwnBoard()}>
+      <Show when={isAuthenticated()}>
         <Group
           selected={players()}
           onSelect={selectPlayers}
@@ -129,7 +99,7 @@ export function Sidebar(props: {
         />
       </Show>
 
-      <Show when={props.selection().type !== "weekly" && !hasOwnBoard()}>
+      <Show when={props.selection().type !== "weekly"}>
         <Group
           selected={{
             mode: props.selection().mode as Mode,
@@ -153,51 +123,6 @@ export function Sidebar(props: {
             props.selection().mode,
             props.selection().mode2,
           )}
-        />
-      </Show>
-      <Show when={props.selection().type === "race"}>
-        <Group
-          selected={props.selection().words}
-          onSelect={selectWords}
-          items={[
-            { id: "10", text: "10 words", icon: "fa-bolt" },
-            { id: "25", text: "25 words", icon: "fa-car-side" },
-            { id: "50", text: "50 words", icon: "fa-road" },
-          ]}
-        />
-      </Show>
-      <Show
-        when={["nitro", "spelling", "sprint"].includes(props.selection().type)}
-      >
-        <Group
-          selected={props.selection().scope}
-          onSelect={selectScope}
-          items={[
-            { id: "daily", text: "today", icon: "fa-sun" },
-            { id: "alltime", text: "all time", icon: "fa-globe-americas" },
-          ]}
-        />
-        <Show when={props.selection().type !== "sprint"}>
-          <Group
-            selected={props.selection().level}
-            onSelect={selectLevel}
-            items={[
-              { id: "easy", text: "easy", icon: "fa-feather" },
-              { id: "normal", text: "normal", icon: "fa-car-side" },
-              { id: "hard", text: "hard", icon: "fa-fire" },
-            ]}
-          />
-        </Show>
-      </Show>
-      <Show when={props.selection().type === "attack"}>
-        <Group
-          selected={props.selection().difficulty}
-          onSelect={selectDifficulty}
-          items={[
-            { id: "easy", text: "easy", icon: "fa-feather" },
-            { id: "normal", text: "normal", icon: "fa-fighter-jet" },
-            { id: "expert", text: "expert", icon: "fa-fire" },
-          ]}
         />
       </Show>
     </>
