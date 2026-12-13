@@ -2,7 +2,6 @@ import { RaceWordCount } from "@monkeytype/schemas/race";
 import { createSignal, JSXElement, onCleanup, onMount, Show } from "solid-js";
 
 import { submitRaceResult } from "../../../ape/race";
-import { isAuthenticated } from "../../../auth/state";
 import { RaceDifficulty, RaceEngine } from "../../../play/race/engine";
 import { pickRaceWords } from "../../../play/race/words";
 import { getRestartKey, isRestartKey } from "../../../play/restart-key";
@@ -246,16 +245,13 @@ function SoloRace(props: { modes: JSXElement }): JSXElement {
 // oxlint-disable-next-line monkeytype-rules/one-component-per-file
 export function RacePage(): JSXElement {
   const [mode, setMode] = createSignal<"computer" | "multiplayer">("computer");
-  // racing other people needs an account
   const modes = (): JSXElement => (
-    <Show when={isAuthenticated()}>
-      <ConfigGroup
-        label="Opponent type"
-        options={["computer", "multiplayer"] as const}
-        value={mode()}
-        onSelect={setMode}
-      />
-    </Show>
+    <ConfigGroup
+      label="Opponent type"
+      options={["computer", "multiplayer"] as const}
+      value={mode()}
+      onSelect={setMode}
+    />
   );
 
   return (

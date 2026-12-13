@@ -352,6 +352,7 @@ const about = createRoute({
   getParentRoute: () => userDataRoute,
   path: "/about",
   staticData: { page: "about" },
+  beforeLoad: ({ context }) => signedInOnly(context.auth),
   component: createRouterPage(AboutPage),
   // background data: start the fetches, the page shows its section loaders
   loader: ({ context: { queryClient } }) => {
@@ -366,6 +367,7 @@ const play = createRoute({
   getParentRoute: () => userDataRoute,
   path: "/play",
   staticData: { page: "play" },
+  beforeLoad: ({ context }) => signedInOnly(context.auth),
   component: createRouterPage(PlayPage),
 });
 
@@ -373,6 +375,7 @@ const attack = createRoute({
   getParentRoute: () => userDataRoute,
   path: "/play/attack",
   staticData: { page: "attack" },
+  beforeLoad: ({ context }) => signedInOnly(context.auth),
   component: createRouterPage(AttackPage),
 });
 
@@ -380,6 +383,7 @@ const race = createRoute({
   getParentRoute: () => userDataRoute,
   path: "/play/race",
   staticData: { page: "race" },
+  beforeLoad: ({ context }) => signedInOnly(context.auth),
   component: createRouterPage(RacePage),
 });
 
@@ -387,6 +391,7 @@ const nitro = createRoute({
   getParentRoute: () => userDataRoute,
   path: "/play/nitro",
   staticData: { page: "nitro" },
+  beforeLoad: ({ context }) => signedInOnly(context.auth),
   component: createRouterPage(NitroPage),
 });
 
@@ -394,6 +399,7 @@ const spelling = createRoute({
   getParentRoute: () => userDataRoute,
   path: "/play/spelling",
   staticData: { page: "spelling" },
+  beforeLoad: ({ context }) => signedInOnly(context.auth),
   component: createRouterPage(SpellingPage),
 });
 
@@ -401,6 +407,7 @@ const sprint = createRoute({
   getParentRoute: () => userDataRoute,
   path: "/play/sprint",
   staticData: { page: "sprint" },
+  beforeLoad: ({ context }) => signedInOnly(context.auth),
   component: createRouterPage(SprintPage),
 });
 
@@ -408,6 +415,7 @@ const chain = createRoute({
   getParentRoute: () => userDataRoute,
   path: "/play/chain",
   staticData: { page: "chain" },
+  beforeLoad: ({ context }) => signedInOnly(context.auth),
   component: createRouterPage(ChainPage),
 });
 
@@ -415,6 +423,7 @@ const snake = createRoute({
   getParentRoute: () => userDataRoute,
   path: "/play/snake",
   staticData: { page: "snake" },
+  beforeLoad: ({ context }) => signedInOnly(context.auth),
   component: createRouterPage(SnakePage),
 });
 
@@ -422,6 +431,7 @@ const tower = createRoute({
   getParentRoute: () => userDataRoute,
   path: "/play/tower",
   staticData: { page: "tower" },
+  beforeLoad: ({ context }) => signedInOnly(context.auth),
   component: createRouterPage(TowerPage),
 });
 
@@ -429,6 +439,7 @@ const sweeper = createRoute({
   getParentRoute: () => userDataRoute,
   path: "/play/sweeper",
   staticData: { page: "sweeper" },
+  beforeLoad: ({ context }) => signedInOnly(context.auth),
   component: createRouterPage(SweeperPage),
 });
 
@@ -436,6 +447,7 @@ const bomb = createRoute({
   getParentRoute: () => userDataRoute,
   path: "/play/bomb",
   staticData: { page: "bomb" },
+  beforeLoad: ({ context }) => signedInOnly(context.auth),
   component: createRouterPage(BombPage),
 });
 
@@ -443,6 +455,7 @@ const dungeon = createRoute({
   getParentRoute: () => userDataRoute,
   path: "/play/dungeon",
   staticData: { page: "dungeon" },
+  beforeLoad: ({ context }) => signedInOnly(context.auth),
   component: createRouterPage(DungeonPage),
 });
 
@@ -450,6 +463,7 @@ const guess = createRoute({
   getParentRoute: () => userDataRoute,
   path: "/play/guess",
   staticData: { page: "guess" },
+  beforeLoad: ({ context }) => signedInOnly(context.auth),
   component: createRouterPage(GuessPage),
 });
 
@@ -457,6 +471,7 @@ const lastLetter = createRoute({
   getParentRoute: () => userDataRoute,
   path: "/play/last-letter",
   staticData: { page: "lastletter" },
+  beforeLoad: ({ context }) => signedInOnly(context.auth),
   component: createRouterPage(LastLetterPage),
 });
 
@@ -464,6 +479,7 @@ const memory = createRoute({
   getParentRoute: () => userDataRoute,
   path: "/play/memory",
   staticData: { page: "memory" },
+  beforeLoad: ({ context }) => signedInOnly(context.auth),
   component: createRouterPage(MemoryPage),
 });
 
@@ -471,6 +487,7 @@ const scramble = createRoute({
   getParentRoute: () => userDataRoute,
   path: "/play/scramble",
   staticData: { page: "scramble" },
+  beforeLoad: ({ context }) => signedInOnly(context.auth),
   component: createRouterPage(ScramblePage),
 });
 
@@ -478,6 +495,7 @@ const arcade = createRoute({
   getParentRoute: () => userDataRoute,
   path: "/play/arcade/$game",
   staticData: { page: "arcade" },
+  beforeLoad: ({ context }) => signedInOnly(context.auth),
   component: createRouterPage(ArcadePage),
 });
 
@@ -498,6 +516,7 @@ const settings = createRoute({
   getParentRoute: () => userDataRoute,
   path: "/settings",
   staticData: { page: "settings" },
+  beforeLoad: ({ context }) => signedInOnly(context.auth),
   component: createRouterPage(SettingsPage),
   validateSearch: SettingsSearchSchema,
 });

@@ -2,7 +2,6 @@ import { SCORE_GAMES } from "@monkeytype/util/score-games";
 import { useLocation } from "@tanstack/solid-router";
 import { JSXElement, Show } from "solid-js";
 
-import { isAuthenticated } from "../../../auth/state";
 import { isFocusMode } from "../../../states/test";
 import { cn } from "../../../utils/cn";
 import { Button } from "../../common/Button";
@@ -37,15 +36,6 @@ export function ConfigBar(props: { children?: JSXElement }): JSXElement {
             />
           </div>
         )}
-      </Show>
-      <Show when={!isAuthenticated()}>
-        <Button
-          variant="text"
-          class="px-2 py-3"
-          to="/login"
-          text="sign in with 42 to save your scores"
-          fa={{ icon: "fa-crown", fixedWidth: true }}
-        />
       </Show>
     </div>
   );

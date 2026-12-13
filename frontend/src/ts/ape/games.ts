@@ -35,7 +35,7 @@ export async function submitGame(
   return await post<GameRunResult>(`/games/${game}/run`, run);
 }
 
-/** A browser game's result. Guests and empty runs are not sent. */
+/** A browser game's result. Empty runs are not sent. */
 export async function submitScore(game: string, score: number): Promise<void> {
   if (score > 0) await post(`/games/${game}/score`, { score });
 }

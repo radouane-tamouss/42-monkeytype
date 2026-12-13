@@ -26,7 +26,6 @@ import {
   startNitroRace,
   submitNitroRun,
 } from "../../../ape/nitro";
-import { isAuthenticated } from "../../../auth/state";
 import { NitroAudio } from "../../../play/nitro/audio";
 import { getRestartKey, isRestartKey } from "../../../play/restart-key";
 import { setFocusMode } from "../../../states/test";
@@ -163,7 +162,7 @@ export function NitroPage(): JSXElement {
     const saved = await submitNitroRun({ keys });
     if (id !== round) return;
     setResult(saved);
-    setFailed(saved === null && isAuthenticated());
+    setFailed(saved === null);
   };
 
   const loop = (): void => {
@@ -228,15 +227,7 @@ export function NitroPage(): JSXElement {
     crashesHeard = 0;
     nearMissesHeard = 0;
     audio.stopEngine();
-    // a guest's road is made here, and isn't ranked
-    const today = isAuthenticated()
-      ? await startNitroRace(difficulty())
-      : {
-          day: "",
-          difficulty: difficulty(),
-          seed: Math.floor(Math.random() * 2 ** 31),
-          bestM: null,
-        };
+    const today = await startNitroRace(difficulty());
     if (id !== round) return;
     setDaily(today);
     if (today === null) {

@@ -12,21 +12,21 @@ export type SeoPage = {
 export const seoPages: SeoPage[] = [
   {
     path: "/play",
-    title: "Free Typing Games Online, No Sign Up",
+    title: "Free Typing Games for 42 Students",
     description:
-      "Play free typing games online with no account: racing, word puzzles, snake, tower, dungeon, memory and more. Have fun while you type faster.",
+      "Free typing games for 42 students: racing, word puzzles, snake, tower, dungeon, memory and more. Have fun while you type faster.",
   },
   {
     path: "/play/race",
     title: "Typing Race Game Online",
     description:
-      "Free online typing race. Type the words to drive your car and beat computer opponents. No sign up needed.",
+      "Free online typing race. Type the words to drive your car and beat computer opponents. Sign in with 42 to play.",
   },
   {
     path: "/play/attack",
     title: "Typing Attack Game, Shoot Words by Typing",
     description:
-      "Destroy incoming ships by typing their words in this free typing shooter game. Play online, no account.",
+      "Destroy incoming ships by typing their words in this free typing shooter game. Sign in with 42 to play.",
   },
   {
     path: "/play/nitro",
@@ -56,7 +56,7 @@ export const seoPages: SeoPage[] = [
     path: "/play/snake",
     title: "Typing Snake Game",
     description:
-      "The classic snake game played by typing words. Free online, no download, no sign up.",
+      "The classic snake game played by typing words. Free online, no download.",
   },
   {
     path: "/play/tower",
@@ -74,7 +74,7 @@ export const seoPages: SeoPage[] = [
     path: "/play/bomb",
     title: "Word Bomb Game Online",
     description:
-      "Type a word containing the letters before the bomb explodes. Free word bomb game, play alone, no sign up.",
+      "Type a word containing the letters before the bomb explodes. Free word bomb game, play alone.",
   },
   {
     path: "/play/dungeon",
@@ -86,7 +86,7 @@ export const seoPages: SeoPage[] = [
     path: "/play/guess",
     title: "Unlimited Word Guess Game",
     description:
-      "Guess the hidden five letter word in six tries, then another. Free and unlimited, no account.",
+      "Guess the hidden five letter word in six tries, then another. Free and unlimited.",
   },
   {
     path: "/play/last-letter",
@@ -104,7 +104,7 @@ export const seoPages: SeoPage[] = [
     path: "/play/scramble",
     title: "Word Scramble Game Online",
     description:
-      "Unscramble the letters before time runs out. Free online word scramble with no sign up.",
+      "Unscramble the letters before time runs out. Free online word scramble.",
   },
 ];
 
@@ -117,6 +117,6 @@ export function quickGamePage(
   return {
     path: `/play/arcade/${id}`,
     title: `${name} Typing Game`,
-    description: `${game.rule} A free online typing game, no sign up needed.`,
+    description: `${game.rule} A free typing game for 42 students.`,
   };
 }

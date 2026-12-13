@@ -306,7 +306,6 @@ export function AboutPage(): JSXElement {
             />
             : see who played each game, today or all time
           </li>
-          <li>Every game can be played without signing in</li>
         </ul>
         <p>
           Want more?{" "}

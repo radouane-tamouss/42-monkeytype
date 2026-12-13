@@ -149,26 +149,25 @@ describe("app shell routing", () => {
       expect(app.shownPage()).toBe("accountSettings");
     });
 
-    it.each(["/leaderboards", "/profile", "/profile/bob"])(
-      "sends signed out visitors from %s to login",
-      async (url) => {
-        const app = renderApp({ url, auth: "signedOut" });
-        await app.settle();
+    it.each([
+      "/leaderboards",
+      "/leaderboards/games",
+      "/profile",
+      "/profile/bob",
+      "/about",
+      "/settings",
+      "/play",
+      "/play/race",
+      "/play/attack",
+      "/play/snake",
+      "/play/arcade/mirror",
+    ])("sends signed out visitors from %s to login", async (url) => {
+      const app = renderApp({ url, auth: "signedOut" });
+      await app.settle();
 
-        expect(app.url()).toBe("/login");
-        expect(app.shownPage()).toBe("login");
-      },
-    );
-
-    it.each(["/play", "/play/race", "/play/attack"])(
-      "lets guests play on %s",
-      async (url) => {
-        const app = renderApp({ url, auth: "signedOut" });
-        await app.settle();
-
-        expect(app.url()).toBe(url);
-      },
-    );
+      expect(app.url()).toBe("/login");
+      expect(app.shownPage()).toBe("login");
+    });
 
     it("sends old game leaderboard links to the games page", async () => {
       const app = renderApp({
@@ -203,10 +202,11 @@ describe("app shell routing", () => {
     });
 
     it("redirects when navigating to a guarded page", async () => {
-      const app = renderApp({ url: "/about", auth: "signedOut" });
+      const app = renderApp({ url: "/about", auth: "signedIn" });
       await app.settle();
       expect(app.shownPage()).toBe("about");
 
+      app.auth.signOut();
       await app.navigate({ to: "/friends" });
       await app.settle();
 
@@ -368,6 +368,7 @@ describe("app shell routing", () => {
       ].map(slowResponse);
       const app = renderApp({
         url: "/settings",
+        auth: "signedIn",
         queryResponses: responses.map(({ response }) => response),
       });
       await app.settle();
@@ -716,7 +717,7 @@ describe("app shell routing", () => {
     });
 
     it("builds the next page only once the old one faded out", async () => {
-      const app = renderApp({ url: "/about" });
+      const app = renderApp({ url: "/about", auth: "signedIn" });
       await app.settle();
 
       app.pageExits.hold();
@@ -809,12 +810,14 @@ describe("app shell routing", () => {
       await app.settle();
 
       expect(app.auth.isSignedIn()).toBe(false);
-      expect(app.pagesInDom()).toEqual(["settings"]);
+      // every page needs a sign in
+      expect(app.pagesInDom()).toEqual(["login"]);
     });
 
     it("names the page when it crashes while rendering", async () => {
       const app = renderApp({
         url: "/about",
+        auth: "signedIn",
         pageContent: {
           AboutPage: () => {
             throw new Error("sleep is not defined");
@@ -834,6 +837,7 @@ describe("app shell routing", () => {
       const [crash, setCrash] = createSignal(false);
       const app = renderApp({
         url: "/about",
+        auth: "signedIn",
         pageContent: {
           AboutPage: () => {
             createEffect(() => {
@@ -1168,7 +1172,7 @@ describe("app shell routing", () => {
   });
 
   it("applies no url actions on a hover", async () => {
-    const app = renderApp({ url: "/about" });
+    const app = renderApp({ url: "/about", auth: "signedIn" });
     await app.settle();
     __testing.clearNotificationHistory();
 
@@ -1231,6 +1235,7 @@ describe("app shell routing", () => {
       ].map(slowResponse);
       const app = renderApp({
         url: "/settings",
+        auth: "signedIn",
         queryResponses: responses.map(({ response }) => response),
       });
       await app.settle();
@@ -1284,6 +1289,7 @@ describe("app shell routing", () => {
       const contributors = slowResponse(getContributorsQueryOptions().queryKey);
       const app = renderApp({
         url: "/settings",
+        auth: "signedIn",
         queryResponses: [contributors.response],
       });
       await app.settle();

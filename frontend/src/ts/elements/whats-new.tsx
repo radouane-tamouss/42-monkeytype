@@ -24,8 +24,8 @@ export function show(): void {
     // Building the Link here, outside it, throws
     customContent: () => (
       <>
-        New: <Link to="/play">40+ typing games</Link>, playable without signing
-        in, each with its own <Link to="/leaderboards/games">leaderboard</Link>.{" "}
+        New: <Link to="/play">40+ typing games</Link>, each with its own{" "}
+        <Link to="/leaderboards/games">leaderboard</Link>.{" "}
         <Link to="/about">See what&apos;s new</Link>
       </>
     ),

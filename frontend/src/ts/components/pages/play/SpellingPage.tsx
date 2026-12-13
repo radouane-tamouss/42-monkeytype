@@ -8,7 +8,6 @@ import {
 import { createSignal, For, JSXElement, onCleanup, Show } from "solid-js";
 
 import { beginGame, startGame, submitGame } from "../../../ape/games";
-import { isAuthenticated } from "../../../auth/state";
 import { getRestartKey, isRestartKey } from "../../../play/restart-key";
 import { speakWord, stopSpeaking } from "../../../play/speak";
 import { getSpellingBest, saveSpellingBest } from "../../../play/spelling/best";
@@ -78,11 +77,8 @@ export function SpellingPage(): JSXElement {
     const issued = await startGame("spelling", difficulty());
     if (id !== round) return;
     ranked = issued !== null;
-    if (ranked) {
-      void beginGame("spelling");
-    } else if (isAuthenticated()) {
-      setError("Can't reach the server, this game won't be ranked");
-    }
+    if (!ranked) setError("Can't reach the server, this game won't be ranked");
+    else void beginGame("spelling");
     game = createSpellingGame(
       issued?.seed ?? Math.floor(Math.random() * 2 ** 31),
       difficulty(),
