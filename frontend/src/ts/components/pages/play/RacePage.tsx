@@ -24,6 +24,7 @@ function SoloRace(props: { modes: JSXElement }): JSXElement {
   const [wordCount, setWordCount] = createSignal<RaceWordCount>(25);
   const [engine, setEngine] = createSignal<RaceEngine>();
   const [state, setState] = createSignal<ReturnType<RaceEngine["snapshot"]>>();
+  const [listen, setListen] = createSignal(false);
   const [error, setError] = createSignal("");
   const [rank, setRank] = createSignal<number | null>(null);
   let timer = 0;
@@ -121,6 +122,12 @@ function SoloRace(props: { modes: JSXElement }): JSXElement {
           }}
         />
         <ConfigGroup
+          label="Listen"
+          options={["off", "on"] as const}
+          value={listen() ? "on" : "off"}
+          onSelect={(value) => setListen(value === "on")}
+        />
+        <ConfigGroup
           label="Words"
           options={[10, 25, 50] as const}
           value={wordCount()}
@@ -165,6 +172,7 @@ function SoloRace(props: { modes: JSXElement }): JSXElement {
               words={race().words}
               index={state()?.index ?? 0}
               current={state()?.current ?? ""}
+              listen={listen() && phase() === "racing"}
               onKeyDown={onKeyDown}
               onInput={(value) => {
                 race().input(value, performance.now());
