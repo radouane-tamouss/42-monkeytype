@@ -6,6 +6,8 @@
 A typing test for 42 students: sign in with your 42 account and compete with your
 campus and promo.
 
+**Try it: https://monkeytype-42.vercel.app**
+
 An unofficial fork of [Monkeytype](https://github.com/monkeytypegame/monkeytype),
 not affiliated with Monkeytype or 42.
 
