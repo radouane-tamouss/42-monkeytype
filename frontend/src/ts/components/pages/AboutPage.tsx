@@ -181,6 +181,10 @@ export function AboutPage(): JSXElement {
             <Button variant="text" text="Race" to="/play/race" class="p-0" />:
             type your way to the finish line first
           </li>
+          <li>
+            <Button variant="text" text="Nitro" to="/play/nitro" class="p-0" />:
+            type to change lane through traffic, with daily and all-time boards
+          </li>
         </ul>
         <p>
           Want more?{" "}

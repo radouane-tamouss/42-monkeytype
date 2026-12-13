@@ -57,6 +57,12 @@ const COUNT_MS = 700;
 const WORD_DEPTHS = [0.5, 0.4, 0.32, 0.26];
 const lanes = [0, 1, 2];
 
+/** Words scale with the picture's width, so they never outgrow their lane. */
+function wordSize(depth: number): string {
+  const rem = 0.45 + depth * 2;
+  return `clamp(0.55rem, ${rem * 2.48}cqw, ${rem * 1.25}rem)`;
+}
+
 type CarView = { lane: number; rel: number };
 
 type View = {
@@ -178,6 +184,7 @@ export function NitroPage(): JSXElement {
   const [board, setBoard] = createSignal<NitroBoard | null>(null);
   const [boardLoading, setBoardLoading] = createSignal(true);
   const audio = new NitroAudio();
+  let trackRef: HTMLDivElement | undefined;
   let keys: NitroKey[] = [];
   let startedAt = 0;
   let frame = 0;
@@ -312,6 +319,8 @@ export function NitroPage(): JSXElement {
 
     if (phase() === "ready") {
       void beginNitroRace();
+      // the whole road on screen for the race
+      trackRef?.scrollIntoView({ block: "center", behavior: "smooth" });
       if (soundOn()) audio.enable();
       countdown();
       return;
@@ -432,7 +441,8 @@ export function NitroPage(): JSXElement {
 
       <section aria-label="Road" class="grid gap-2">
         <div
-          class="relative aspect-16/10 w-full overflow-hidden rounded-double bg-bg ring-2 ring-sub/50"
+          ref={(el) => (trackRef = el)}
+          class="[container-type:inline-size] relative mx-auto aspect-16/10 w-full max-w-[calc(62svh*1.6)] overflow-hidden rounded-double bg-bg ring-2 ring-sub/50"
           style={{
             transform: `translate(${shake() * 1.5}px, ${shake() * 0.6 + rumble()}px)`,
           }}
@@ -475,7 +485,7 @@ export function NitroPage(): JSXElement {
                     style={{
                       left: `${roadX(WORD_DEPTHS[slot()] ?? 0, lane())}%`,
                       top: `${roadY(WORD_DEPTHS[slot()] ?? 0)}%`,
-                      "font-size": `${0.45 + (WORD_DEPTHS[slot()] ?? 0) * 2}rem`,
+                      "font-size": wordSize(WORD_DEPTHS[slot()] ?? 0),
                       opacity: slot() === 0 ? 1 : 0.9 - slot() * 0.15,
                     }}
                   >

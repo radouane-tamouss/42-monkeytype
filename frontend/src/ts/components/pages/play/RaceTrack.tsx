@@ -143,7 +143,7 @@ export function RaceTrack(props: {
 
   return (
     <section aria-label="Race track" class="grid gap-2">
-      <div class="relative aspect-16/8 max-h-[40vh] w-full overflow-hidden rounded-double bg-bg ring-2 ring-sub/50">
+      <div class="relative mx-auto aspect-16/8 w-full max-w-[calc(40svh*2)] overflow-hidden rounded-double bg-bg ring-2 ring-sub/50">
         <RoadScene posCm={posCm()} speedRatio={speed()} lanes={lanes()} />
         <div
           class="absolute top-2 left-1/2 z-2 flex -translate-x-1/2 items-center gap-2"

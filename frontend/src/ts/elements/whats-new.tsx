@@ -5,7 +5,7 @@ import { addBanner } from "../states/banners";
 import { LocalStorageWithSchema } from "../utils/local-storage-with-schema";
 
 /** Raise to show the banner again after a new announcement. */
-const VERSION = 1;
+const VERSION = 2;
 
 const seenVersion = new LocalStorageWithSchema({
   key: "seenWhatsNew",
@@ -24,8 +24,9 @@ export function show(): void {
     // Building the Link here, outside it, throws
     customContent: () => (
       <>
-        More than a Monkeytype fork: play Typing Attack and Race, and compete
-        with your campus and promo. <Link to="/about">See what&apos;s new</Link>
+        New game: <Link to="/play/nitro">Nitro</Link>. Type to drive through
+        traffic and top the daily board.{" "}
+        <Link to="/about">See what&apos;s new</Link>
       </>
     ),
     onClose: () => {
