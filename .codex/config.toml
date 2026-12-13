@@ -1,5 +1,0 @@
-[shell_environment_policy]
-inherit = "core"
-
-[shell_environment_policy.set]
-BROWSERSLIST_IGNORE_OLD_DATA = "1"
