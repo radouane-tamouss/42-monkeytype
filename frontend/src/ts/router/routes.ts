@@ -25,6 +25,7 @@ import { LeaderboardPage } from "../components/pages/leaderboard/LeaderboardPage
 import { LoginPage } from "../components/pages/login/LoginPage";
 import { createRouterPage } from "../components/core/Page";
 import { AttackPage } from "../components/pages/play/AttackPage";
+import { NitroPage } from "../components/pages/play/NitroPage";
 import { RacePage } from "../components/pages/play/RacePage";
 import { PlayPage } from "../components/pages/play/PlayPage";
 import { ProfilePage } from "../components/pages/profile/ProfilePage";
@@ -79,6 +80,7 @@ export type PageName =
   | "play"
   | "attack"
   | "race"
+  | "nitro"
   | "eventLogViewer";
 
 declare module "@tanstack/solid-router" {
@@ -332,6 +334,14 @@ const race = createRoute({
   beforeLoad: ({ context }) => signedInOnly(context.auth),
 });
 
+const nitro = createRoute({
+  getParentRoute: () => userDataRoute,
+  path: "/play/nitro",
+  staticData: { page: "nitro" },
+  component: createRouterPage(NitroPage),
+  beforeLoad: ({ context }) => signedInOnly(context.auth),
+});
+
 const settings = createRoute({
   getParentRoute: () => userDataRoute,
   path: "/settings",
@@ -478,6 +488,7 @@ export const routeTree = root.addChildren([
     play,
     attack,
     race,
+    nitro,
     settings,
     login,
     account,

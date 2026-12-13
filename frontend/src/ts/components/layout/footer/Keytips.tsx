@@ -15,7 +15,9 @@ export function Keytips(): JSXElement {
           "opacity-0": isFocusMode(),
         })}
       >
-        <Show when={!["play", "attack", "race"].includes(getRoutePage())}>
+        <Show
+          when={!["play", "attack", "race", "nitro"].includes(getRoutePage())}
+        >
           <div class="flex items-center gap-2">
             <QuickRestartHotkey />
             <span>- restart test</span>

@@ -12,6 +12,7 @@ import docs from "./docs";
 import auth42 from "./auth-42";
 import attack from "./attack";
 import race from "./race";
+import nitro from "./nitro";
 import webhooks from "./webhooks";
 import dev from "./dev";
 import configs from "./configs";
@@ -48,6 +49,7 @@ const API_ROUTE_MAP = {
   "/auth/42": auth42,
   "/attack": attack,
   "/race": race,
+  "/nitro": nitro,
 };
 
 const s = initServer();

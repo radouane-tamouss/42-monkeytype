@@ -13,6 +13,7 @@ const FLAG_EVENTS = [
   "duplicate_result",
   "invalid_result_spacing",
   "highwpm_user_result",
+  "nitro_rejected",
 ];
 
 export type Flag = {
