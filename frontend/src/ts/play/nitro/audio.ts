@@ -1,3 +1,5 @@
+import { createEngineSound, EngineSound } from "./engine-sound";
+
 type Tone = {
   from: number;
   to: number;
@@ -49,7 +51,7 @@ export type NitroSound = keyof typeof effects;
 
 /** One context and one engine for the whole page, however many games used it. */
 let shared: AudioContext | undefined;
-let engine: { oscillator: OscillatorNode; gain: GainNode } | undefined;
+let engine: EngineSound | undefined;
 
 /** Small synthesised sounds, nothing to download. */
 export class NitroAudio {
@@ -128,45 +130,19 @@ export class NitroAudio {
     source.start();
   }
 
-  /** An engine hum that climbs with the speed (0 to 1) and fades out at a standstill. */
+  /** The engine, revving with the speed (0 to 1), silent at a standstill. */
   setEngine(speed: number): void {
     const ctx = this.context;
     if (ctx === undefined) return;
     if (ctx.state === "suspended") void ctx.resume().catch(() => undefined);
     if (ctx.state !== "running") return;
-    if (engine === undefined) {
-      const oscillator = ctx.createOscillator();
-      const filter = ctx.createBiquadFilter();
-      const gain = ctx.createGain();
-      oscillator.type = "sawtooth";
-      filter.type = "lowpass";
-      filter.frequency.value = 500;
-      gain.gain.value = 0;
-      oscillator.connect(filter).connect(gain).connect(ctx.destination);
-      oscillator.start();
-      engine = { oscillator, gain };
-    }
-    const now = ctx.currentTime;
-    engine.oscillator.frequency.setTargetAtTime(55 + speed * 150, now, 0.08);
-    engine.gain.gain.setTargetAtTime(0.025 * Math.min(1, speed * 4), now, 0.1);
+    engine ??= createEngineSound(ctx);
+    engine.set(speed);
   }
 
   stopEngine(): void {
-    const current = engine;
-    const ctx = this.context;
+    engine?.stop();
     engine = undefined;
-    if (current === undefined || ctx === undefined) return;
-    // fade out first, a sudden stop clicks
-    current.gain.gain.setTargetAtTime(0, ctx.currentTime, 0.04);
-    try {
-      current.oscillator.stop(ctx.currentTime + 0.3);
-    } catch {
-      // already stopped
-    }
-    current.oscillator.onended = () => {
-      current.oscillator.disconnect();
-      current.gain.disconnect();
-    };
   }
 
   /** Leaving a game: the engine stops, the context stays for the next one. */

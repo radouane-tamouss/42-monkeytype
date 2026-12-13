@@ -1,8 +1,12 @@
+import type { GameBoardEntry } from "@monkeytype/schemas/games";
+import type { NitroBoardEntry } from "@monkeytype/schemas/nitro";
+
 import {
   LeaderboardEntry,
   XpLeaderboardEntry,
 } from "@monkeytype/schemas/leaderboards";
 import { createColumnHelper, type RowData } from "@tanstack/solid-table";
+import { parseISO } from "date-fns";
 import { format as dateFormat } from "date-fns/format";
 import { formatDistanceToNow } from "date-fns/formatDistanceToNow";
 import {
@@ -36,11 +40,17 @@ import { User } from "../../common/User";
 type SpeedEntry = LeaderboardEntry;
 type XpEntry = XpLeaderboardEntry;
 type AttackEntry = AttackBoardEntry;
-export type TableEntry = SpeedEntry | XpEntry | AttackEntry | RaceBoardEntry;
+export type TableEntry =
+  | SpeedEntry
+  | XpEntry
+  | AttackEntry
+  | RaceBoardEntry
+  | NitroBoardEntry
+  | GameBoardEntry;
 
 export function Table(
   props: {
-    type: "speed" | "xp" | "attack" | "race";
+    type: "speed" | "xp" | "attack" | "race" | "nitro" | "spelling" | "sprint";
     entries: TableEntry[];
     filtered: boolean;
     hideHeader?: true;
@@ -110,8 +120,43 @@ export function Table(
     }),
   );
 
+  const nitroColumns = createMemo(() =>
+    getNitroColumns({
+      userOverride: props.userOverride,
+      addHeader: props.userOverride !== undefined && bp().xl,
+    }),
+  );
+
+  const gameColumns = createMemo(() =>
+    getGameColumns({
+      scoreHeader: props.type === "sprint" ? "wpm" : "words",
+      userOverride: props.userOverride,
+      addHeader: props.userOverride !== undefined && bp().xl,
+    }),
+  );
+
   return (
     <Switch>
+      <Match when={props.type === "spelling" || props.type === "sprint"}>
+        <DataTable
+          {...commonProps()}
+          columns={gameColumns()}
+          data={props.entries as GameBoardEntry[]}
+          noDataRow={{
+            content: <NoEntriesFound />,
+          }}
+        />
+      </Match>
+      <Match when={props.type === "nitro"}>
+        <DataTable
+          {...commonProps()}
+          columns={nitroColumns()}
+          data={props.entries as NitroBoardEntry[]}
+          noDataRow={{
+            content: <NoEntriesFound />,
+          }}
+        />
+      </Match>
       <Match when={props.type === "race"}>
         <DataTable
           {...commonProps()}
@@ -490,6 +535,98 @@ function getRaceColumns({
       header: "date",
       cell: (info) => {
         const value = dateFormat(info.getValue(), "dd MMM yyyy");
+        return addHeader
+          ? wrapWithHeader({ value, header: "date", enabled: true })
+          : value;
+      },
+      meta: {
+        align: "right",
+      },
+    }),
+  ];
+
+  return columns.map((it) => ({ ...it, enableSorting: false }));
+}
+
+function getNitroColumns({
+  userOverride,
+  addHeader,
+}: {
+  userOverride?: Accessor<JSXElement>;
+  addHeader?: boolean;
+}): DataTableColumnDef<NitroBoardEntry>[] {
+  const defineColumn = createColumnHelper<DataTableFeatures, NitroBoardEntry>()
+    .accessor;
+  const columns = [
+    rankColumn(false) as DataTableColumnDef<NitroBoardEntry>,
+    userColumn({ userOverride }) as DataTableColumnDef<NitroBoardEntry>,
+    ...defineResponsivePair<NitroBoardEntry>()({
+      columns: [
+        {
+          path: "distanceM",
+          header: "distance",
+          format: (v) => `${v} m`,
+        },
+        {
+          path: "wordsDone",
+          header: "words",
+          format: (v) => v.toFixed(0),
+        },
+      ],
+      switchBreakpoint: "xl",
+      addHeader,
+    }),
+    defineColumn("day", {
+      header: "date",
+      cell: (info) => {
+        const value = dateFormat(parseISO(info.getValue()), "dd MMM yyyy");
+        return addHeader
+          ? wrapWithHeader({ value, header: "date", enabled: true })
+          : value;
+      },
+      meta: {
+        align: "right",
+      },
+    }),
+  ];
+
+  return columns.map((it) => ({ ...it, enableSorting: false }));
+}
+
+function getGameColumns({
+  scoreHeader,
+  userOverride,
+  addHeader,
+}: {
+  scoreHeader: string;
+  userOverride?: Accessor<JSXElement>;
+  addHeader?: boolean;
+}): DataTableColumnDef<GameBoardEntry>[] {
+  const defineColumn = createColumnHelper<DataTableFeatures, GameBoardEntry>()
+    .accessor;
+  const columns = [
+    rankColumn(false) as DataTableColumnDef<GameBoardEntry>,
+    userColumn({ userOverride }) as DataTableColumnDef<GameBoardEntry>,
+    ...defineResponsivePair<GameBoardEntry>()({
+      columns: [
+        {
+          path: "score",
+          header: scoreHeader,
+          format: (v) => v.toFixed(0),
+        },
+        {
+          path: "accuracy",
+          header: "accuracy",
+          format: (v) => formatPercentage(v, { showDecimalPlaces: false }),
+        },
+      ],
+      switchBreakpoint: "xl",
+      addHeader,
+    }),
+    defineColumn("day", {
+      header: "date",
+      cell: (info) => {
+        const value = dateFormat(parseISO(info.getValue()), "dd MMM yyyy");
         return addHeader
           ? wrapWithHeader({ value, header: "date", enabled: true })
           : value;

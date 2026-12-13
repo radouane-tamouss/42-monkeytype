@@ -2,6 +2,7 @@ import { JSXElement } from "solid-js";
 
 import { getAttackBest } from "../../../play/attack/bests";
 import { Button } from "../../common/Button";
+import { Fa } from "../../common/Fa";
 import { Car } from "./Car";
 import { Ship } from "./Ship";
 
@@ -16,7 +17,7 @@ function attackBestLabel(): string {
 export function PlayPage(): JSXElement {
   return (
     <div class="content-grid grid content-start gap-8">
-      <div class="grid gap-4 md:grid-cols-3">
+      <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
         <Button
           to="/play/race"
           class="grid h-auto justify-items-start gap-4 rounded-double p-8 text-left"
@@ -45,6 +46,34 @@ export function PlayPage(): JSXElement {
           <span class="text-3xl">nitro</span>
           <span class="text-em-sm opacity-70">
             Type a word to change lane, nitro over cars · daily board
+          </span>
+        </Button>
+        <Button
+          to="/play/spelling"
+          class="grid h-auto justify-items-start gap-4 rounded-double p-8 text-left"
+        >
+          <Fa
+            icon="fa-volume-up"
+            fixedWidth={true}
+            class="flex h-20 items-center text-6xl text-main"
+          />
+          <span class="text-3xl">spelling bee</span>
+          <span class="text-em-sm opacity-70">
+            Hear a word and type it · three lives
+          </span>
+        </Button>
+        <Button
+          to="/play/sprint"
+          class="grid h-auto justify-items-start gap-4 rounded-double p-8 text-left"
+        >
+          <Fa
+            icon="fa-code"
+            fixedWidth={true}
+            class="flex h-20 items-center text-6xl text-main"
+          />
+          <span class="text-3xl">c sprint</span>
+          <span class="text-em-sm opacity-70">
+            Type C code against the clock · 60 seconds
           </span>
         </Button>
       </div>

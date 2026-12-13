@@ -1,9 +1,7 @@
 import type {
-  NitroBoard,
   NitroStart,
   NitroRunResult,
   NitroDifficulty,
-  NitroScope,
 } from "@monkeytype/schemas/nitro";
 
 import {
@@ -24,13 +22,13 @@ import {
 } from "solid-js";
 
 import {
-  fetchNitroBoard,
   beginNitroRace,
   startNitroRace,
   submitNitroRun,
 } from "../../../ape/nitro";
 import { NitroAudio } from "../../../play/nitro/audio";
 import { getRestartKey, isRestartKey } from "../../../play/restart-key";
+import { toLeaderboardSearch } from "../../../states/leaderboard-selection";
 import { setFocusMode } from "../../../states/test";
 import { cn } from "../../../utils/cn";
 import { Button } from "../../common/Button";
@@ -60,7 +58,8 @@ const lanes = [0, 1, 2];
 /** Words scale with the picture's width, so they never outgrow their lane. */
 function wordSize(depth: number): string {
   const rem = 0.45 + depth * 2;
-  return `clamp(0.55rem, ${rem * 2.48}cqw, ${rem * 1.25}rem)`;
+  // the smaller of the two, as a wide screen makes the picture flatter
+  return `clamp(0.55rem, min(${rem * 2.48}cqw, ${rem * 3.97}cqh), ${rem * 1.25}rem)`;
 }
 
 type CarView = { lane: number; rel: number };
@@ -125,49 +124,6 @@ function view(race: NitroRace): View {
   };
 }
 
-function Board(props: {
-  scope: NitroScope;
-  board: NitroBoard | null;
-  loading: boolean;
-}): JSXElement {
-  return (
-    <div class="grid gap-2">
-      <Show
-        when={(props.board?.entries.length ?? 0) > 0}
-        fallback={
-          <p class="m-0 text-center text-sub">
-            {props.loading ? "loading..." : "no races yet, be the first"}
-          </p>
-        }
-      >
-        <ol class="m-0 grid list-none gap-1 p-0">
-          <For each={props.board?.entries}>
-            {(entry) => (
-              <li
-                class={cn(
-                  "grid grid-cols-[3rem_1fr_auto] items-center gap-4 rounded bg-sub-alt px-4 py-2",
-                  { "text-main": entry.uid === props.board?.me?.uid },
-                )}
-              >
-                <span class="text-sub tabular-nums">{entry.rank}</span>
-                <span class="truncate">
-                  {entry.name}
-                  <Show when={entry.ftCampus}>
-                    <span class="ml-2 text-em-xs text-sub">
-                      {entry.ftCampus}
-                    </span>
-                  </Show>
-                </span>
-                <span class="tabular-nums">{entry.distanceM} m</span>
-              </li>
-            )}
-          </For>
-        </ol>
-      </Show>
-    </div>
-  );
-}
-
 type Phase = "ready" | "countdown" | "racing" | "finished";
 
 export function NitroPage(): JSXElement {
@@ -179,12 +135,8 @@ export function NitroPage(): JSXElement {
   const [result, setResult] = createSignal<NitroRunResult | null>(null);
   const [failed, setFailed] = createSignal(false);
   const [soundOn, setSoundOn] = createSignal(true);
-  const [scope, setScope] = createSignal<NitroScope>("daily");
   const [difficulty, setDifficulty] = createSignal<NitroDifficulty>("normal");
-  const [board, setBoard] = createSignal<NitroBoard | null>(null);
-  const [boardLoading, setBoardLoading] = createSignal(true);
   const audio = new NitroAudio();
-  let trackRef: HTMLDivElement | undefined;
   let keys: NitroKey[] = [];
   let startedAt = 0;
   let frame = 0;
@@ -195,13 +147,6 @@ export function NitroPage(): JSXElement {
 
   const sound = (name: Parameters<NitroAudio["play"]>[0]): void => {
     if (soundOn()) audio.play(name);
-  };
-
-  const loadBoard = async (): Promise<void> => {
-    setBoardLoading(true);
-    const loaded = await fetchNitroBoard(scope(), difficulty());
-    if (loaded !== null) setBoard(loaded);
-    setBoardLoading(false);
   };
 
   const elapsed = (): number =>
@@ -219,7 +164,6 @@ export function NitroPage(): JSXElement {
     if (id !== round) return;
     setResult(saved);
     setFailed(saved === null);
-    void loadBoard();
   };
 
   const loop = (): void => {
@@ -319,8 +263,6 @@ export function NitroPage(): JSXElement {
 
     if (phase() === "ready") {
       void beginNitroRace();
-      // the whole road on screen for the race
-      trackRef?.scrollIntoView({ block: "center", behavior: "smooth" });
       if (soundOn()) audio.enable();
       countdown();
       return;
@@ -344,7 +286,6 @@ export function NitroPage(): JSXElement {
   onMount(() => {
     window.addEventListener("keydown", onKeyDown, true);
     void reset();
-    void loadBoard();
   });
   onCleanup(() => {
     round++;
@@ -386,17 +327,7 @@ export function NitroPage(): JSXElement {
           value={difficulty()}
           onSelect={(value) => {
             setDifficulty(value);
-            void loadBoard();
             void reset();
-          }}
-        />
-        <ConfigGroup
-          label="Board"
-          options={["daily", "alltime"] as const}
-          value={scope()}
-          onSelect={(value) => {
-            setScope(value);
-            void loadBoard();
           }}
         />
         <div class="flex rounded bg-sub-alt px-2">
@@ -414,6 +345,20 @@ export function NitroPage(): JSXElement {
               else audio.enable();
               setSoundOn(!soundOn());
             }}
+          />
+          <Button
+            variant="text"
+            class="px-2 py-3"
+            to="/leaderboards"
+            search={toLeaderboardSearch({
+              type: "nitro",
+              level: difficulty(),
+              scope: "daily",
+              friendsOnly: false,
+              previous: false,
+            })}
+            text="leaderboard"
+            fa={{ icon: "fa-crown", fixedWidth: true }}
           />
         </div>
       </ConfigBar>
@@ -441,8 +386,7 @@ export function NitroPage(): JSXElement {
 
       <section aria-label="Road" class="grid gap-2">
         <div
-          ref={(el) => (trackRef = el)}
-          class="[container-type:inline-size] relative mx-auto aspect-16/10 w-full max-w-[calc(62svh*1.6)] overflow-hidden rounded-double bg-bg ring-2 ring-sub/50"
+          class="[container-type:size] relative aspect-16/10 max-h-[62svh] w-full overflow-hidden rounded-double bg-bg ring-2 ring-sub/50"
           style={{
             transform: `translate(${shake() * 1.5}px, ${shake() * 0.6 + rumble()}px)`,
           }}
@@ -637,13 +581,6 @@ export function NitroPage(): JSXElement {
           day counts
         </span>
       </div>
-
-      <section aria-label="Leaderboard" class="grid gap-4">
-        <h2 class="m-0 text-center text-2xl text-text">
-          {scope() === "daily" ? "Today" : "All time"}
-        </h2>
-        <Board scope={scope()} board={board()} loading={boardLoading()} />
-      </section>
     </div>
   );
 }

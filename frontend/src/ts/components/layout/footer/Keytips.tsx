@@ -16,7 +16,11 @@ export function Keytips(): JSXElement {
         })}
       >
         <Show
-          when={!["play", "attack", "race", "nitro"].includes(getRoutePage())}
+          when={
+            !["play", "attack", "race", "nitro", "spelling", "sprint"].includes(
+              getRoutePage(),
+            )
+          }
         >
           <div class="flex items-center gap-2">
             <QuickRestartHotkey />

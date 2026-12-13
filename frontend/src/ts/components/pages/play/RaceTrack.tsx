@@ -29,6 +29,10 @@ const TRACK_CM = 60_000;
 const AHEAD_CM = 18_000;
 const BEHIND_CM = 2500;
 
+/** The engine follows your typing: this far back, and flat out at this speed. */
+const WINDOW_MS = 1500;
+const TOP_WPM = 140;
+
 const paints = ["text-error", "text-text", "text-sub", "text-error-extra"];
 
 /** Depth on the road of a car `rel` centimetres ahead of you (or behind). */
@@ -43,6 +47,8 @@ function depthAt(rel: number): number {
 export function RaceTrack(props: {
   racers: Racer[];
   racing: boolean;
+  /** How many characters the race takes. */
+  chars: number;
   /** Start lights: how many are lit, and whether they turned green. */
   lights: number;
   go: boolean;
@@ -58,15 +64,22 @@ export function RaceTrack(props: {
   // ease the road towards where you really are, so it flows between keys
   let frame = 0;
   let last = 0;
+  let typed: { at: number; chars: number }[] = [];
   const loop = (now: number): void => {
     const dt = Math.min(0.1, (now - (last || now)) / 1000);
     last = now;
     const gap = target() - posCm();
     const step = gap * Math.min(1, dt * 6);
     setPosCm(posCm() + step);
-    setSpeed(
-      Math.min(1, speed() * 0.9 + (dt > 0 ? step / dt / 9000 : 0) * 0.1),
-    );
+
+    const chars = (you()?.progress ?? 0) * props.chars;
+    // a new race starts over
+    if (chars < (typed.at(-1)?.chars ?? 0)) typed = [];
+    typed.push({ at: now, chars });
+    while ((typed[0]?.at ?? now) < now - WINDOW_MS) typed.shift();
+    const perSecond = (chars - (typed[0]?.chars ?? chars)) / (WINDOW_MS / 1000);
+    const wanted = Math.min(1, (perSecond * 12) / TOP_WPM);
+    setSpeed(speed() + (wanted - speed()) * Math.min(1, dt * 4));
     frame = requestAnimationFrame(loop);
   };
   frame = requestAnimationFrame(loop);
@@ -118,32 +131,43 @@ export function RaceTrack(props: {
   );
   createEffect(() => {
     if (props.racing && !muted() && !(you()?.finished ?? false)) {
-      audio.setEngine(Math.max(0.15, speed()));
+      // a quiet idle while you are not typing
+      audio.setEngine(Math.max(0.08, speed()));
     } else {
       audio.stopEngine();
     }
   });
 
   const lanes = (): number => Math.max(2, props.racers.length);
+  // you drive in a middle lane, clear of the edge of the road
+  const laneOf = (index: number): number => {
+    const own = props.racers.findIndex((r) => r.isYou);
+    if (own < 0) return index;
+    const middle = Math.floor((lanes() - 1) / 2);
+    if (index === own) return middle;
+    return index === middle ? own : index;
+  };
   const rivals = (): { racer: Racer; lane: number; rel: number }[] =>
     props.racers
-      .map((racer, lane) => ({
+      .map((racer, index) => ({
         racer,
-        lane,
+        lane: laneOf(index),
         rel: (racer.progress - (you()?.progress ?? 0)) * TRACK_CM,
       }))
       .filter(
         ({ racer, rel }) => !racer.isYou && rel < AHEAD_CM && rel > -BEHIND_CM,
       );
   const yourLane = (): number =>
-    Math.max(
-      0,
-      props.racers.findIndex((r) => r.isYou),
+    laneOf(
+      Math.max(
+        0,
+        props.racers.findIndex((r) => r.isYou),
+      ),
     );
 
   return (
     <section aria-label="Race track" class="grid gap-2">
-      <div class="relative mx-auto aspect-16/8 w-full max-w-[calc(40svh*2)] overflow-hidden rounded-double bg-bg ring-2 ring-sub/50">
+      <div class="[container-type:size] relative aspect-16/8 max-h-[40svh] w-full overflow-hidden rounded-double bg-bg ring-2 ring-sub/50">
         <RoadScene posCm={posCm()} speedRatio={speed()} lanes={lanes()} />
         <div
           class="absolute top-2 left-1/2 z-2 flex -translate-x-1/2 items-center gap-2"

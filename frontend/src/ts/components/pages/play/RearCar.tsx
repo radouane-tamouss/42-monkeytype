@@ -15,7 +15,8 @@ export function RearCar(props: {
   return (
     <div
       class={cn(
-        "absolute w-[24%]",
+        // sized by width, or by height on a flat picture
+        "absolute w-[min(24cqw,40cqh)]",
         props.smooth &&
           "transition-[left,transform] duration-150 ease-out motion-reduce:transition-none",
         props.class,

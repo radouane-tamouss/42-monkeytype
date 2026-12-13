@@ -1,5 +1,9 @@
 import { AttackDifficultySchema } from "@monkeytype/schemas/attack";
 import { LanguageSchema } from "@monkeytype/schemas/languages";
+import {
+  NitroDifficultySchema,
+  NitroScopeSchema,
+} from "@monkeytype/schemas/nitro";
 import { ModeSchema } from "@monkeytype/schemas/shared";
 import { z } from "zod";
 import { createLocalStorageSignal } from "../hooks/createLocalStorageSignal";
@@ -23,6 +27,8 @@ const XpSelection = z.object({
   mode2: z.never().optional(),
   difficulty: z.never().optional(),
   words: z.never().optional(),
+  level: z.never().optional(),
+  scope: z.never().optional(),
 });
 const AttackSelection = z.object({
   type: z.literal("attack"),
@@ -34,6 +40,8 @@ const AttackSelection = z.object({
   mode: z.never().optional(),
   mode2: z.never().optional(),
   words: z.never().optional(),
+  level: z.never().optional(),
+  scope: z.never().optional(),
 });
 const RaceWordsSchema = z.enum(["10", "25", "50"]);
 const RaceSelection = z.object({
@@ -42,6 +50,8 @@ const RaceSelection = z.object({
   ftScope: FtScopeSchema.optional(),
   previous: z.boolean(),
   words: RaceWordsSchema,
+  level: z.never().optional(),
+  scope: z.never().optional(),
   difficulty: z.never().optional(),
   language: z.never().optional(),
   mode: z.never().optional(),
@@ -57,11 +67,31 @@ const SpeedSelection = z.object({
   language: LanguageSchema,
   difficulty: z.never().optional(),
   words: z.never().optional(),
+  level: z.never().optional(),
+  scope: z.never().optional(),
+});
+
+const NitroSelection = z.object({
+  type: z.literal("nitro"),
+  friendsOnly: z.boolean(),
+  ftScope: FtScopeSchema.optional(),
+  previous: z.boolean(),
+  level: NitroDifficultySchema,
+  scope: NitroScopeSchema,
+  difficulty: z.never().optional(),
+  language: z.never().optional(),
+  mode: z.never().optional(),
+  mode2: z.never().optional(),
+  words: z.never().optional(),
 });
 
 export const SelectionSchema = SpeedSelection.or(XpSelection)
   .or(AttackSelection)
-  .or(RaceSelection);
+  .or(RaceSelection)
+  .or(NitroSelection)
+  // separate literals, so checking the type narrows the selection
+  .or(NitroSelection.extend({ type: z.literal("spelling") }))
+  .or(NitroSelection.extend({ type: z.literal("sprint") }));
 export type Selection = z.infer<typeof SelectionSchema>;
 
 /**
@@ -70,7 +100,16 @@ export type Selection = z.infer<typeof SelectionSchema>;
  */
 export const LeaderboardSearchSchema = z.object({
   type: z
-    .enum(["allTime", "daily", "weekly", "attack", "race"])
+    .enum([
+      "allTime",
+      "daily",
+      "weekly",
+      "attack",
+      "race",
+      "nitro",
+      "spelling",
+      "sprint",
+    ])
     .optional()
     .catch(undefined),
   mode: ModeSchema.optional().catch(undefined),
@@ -78,6 +117,8 @@ export const LeaderboardSearchSchema = z.object({
   language: LanguageSchema.optional().catch(undefined),
   difficulty: AttackDifficultySchema.optional().catch(undefined),
   words: RaceWordsSchema.optional().catch(undefined),
+  level: NitroDifficultySchema.optional().catch(undefined),
+  scope: NitroScopeSchema.optional().catch(undefined),
   yesterday: SearchFlagSchema,
   lastWeek: SearchFlagSchema,
   friendsOnly: SearchFlagSchema,
@@ -93,7 +134,17 @@ export type LeaderboardSearch = z.infer<typeof LeaderboardSearchSchema>;
 // the last shown selection, used when opening the leaderboards without one.
 // the leaderboards page sets it (useLeaderboardSearch)
 const [getLastSelection, setLastSelection] = lsSelection();
-export { setLastSelection };
+export { setTypingSelection as setLastSelection };
+
+/** The typing boards are the main ones, the others belong to the games. */
+export function isTyping(selection: Selection): boolean {
+  return ["allTime", "daily", "weekly"].includes(selection.type);
+}
+
+// a game's board is not remembered: leaderboards open on typing
+function setTypingSelection(selection: Selection): void {
+  if (isTyping(selection)) setLastSelection(selection);
+}
 
 /** The search params showing `selection` on the 0-based `page`. */
 export function toLeaderboardSearch(
@@ -108,6 +159,8 @@ export function toLeaderboardSearch(
     language: selection.language,
     difficulty: selection.difficulty,
     words: selection.words,
+    level: selection.level,
+    scope: selection.scope,
     page: page + 1,
     lastWeek: selection.type === "weekly" ? previous : undefined,
     yesterday: selection.type === "daily" ? previous : undefined,
@@ -126,7 +179,7 @@ export function getMissingLeaderboardSearch(
 
 /** Whether only some of the players are listed, ranked among themselves. */
 export function isFiltered(selection: Selection): boolean {
-  if (selection.type === "attack" || selection.type === "race") return false;
+  if (!isTyping(selection)) return false;
   return selection.friendsOnly || selection.ftScope !== undefined;
 }
 
@@ -162,6 +215,19 @@ export function toSelection(search: LeaderboardSearch): Selection {
       friendsOnly: false,
       previous: false,
       words: search.words ?? "25",
+    };
+  }
+  if (
+    search.type === "nitro" ||
+    search.type === "spelling" ||
+    search.type === "sprint"
+  ) {
+    return {
+      type: search.type,
+      friendsOnly: false,
+      previous: false,
+      level: search.level ?? "normal",
+      scope: search.scope ?? "daily",
     };
   }
   return {
@@ -200,7 +266,7 @@ function lsSelection(): ReturnType<typeof createLocalStorageSignal<Selection>> {
         result.previous = true;
       }
 
-      if (["weekly", "attack", "race"].includes(result.type)) {
+      if (!["daily", "allTime"].includes(result.type)) {
         delete result.mode;
         delete result.mode2;
         delete result.language;
@@ -210,6 +276,10 @@ function lsSelection(): ReturnType<typeof createLocalStorageSignal<Selection>> {
       }
       if (result.type !== "race") {
         delete result.words;
+      }
+      if (!["nitro", "spelling", "sprint"].includes(result.type)) {
+        delete result.level;
+        delete result.scope;
       }
       return result;
     },

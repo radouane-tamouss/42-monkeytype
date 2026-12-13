@@ -423,6 +423,7 @@ export function OnlineRace(props: {
                 <RaceTrack
                   racers={racers()}
                   racing={current().phase === "racing"}
+                  chars={engine()?.words.join(" ").length ?? 0}
                   lights={
                     local()?.phase === "countdown"
                       ? Math.max(0, 4 - countdown())

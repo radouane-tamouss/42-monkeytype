@@ -18,6 +18,7 @@ import { getServerConfigurationQueryOptions } from "../../../queries/server-conf
 import { getUserData, updateLbMemory } from "../../../queries/user";
 import {
   isFiltered,
+  isTyping,
   LeaderboardType,
   pageSize,
   Selection,
@@ -35,10 +36,12 @@ import { Title } from "./Title";
 import { useLeaderboardSearch } from "./useLeaderboardSearch";
 import { UserRank } from "./UserRank";
 
-function tableType(type: LeaderboardType): "speed" | "xp" | "attack" | "race" {
+function tableType(
+  type: LeaderboardType,
+): "speed" | "xp" | "attack" | "race" | "nitro" | "spelling" | "sprint" {
   if (type === "weekly") return "xp";
-  if (type === "attack" || type === "race") return type;
-  return "speed";
+  if (type === "allTime" || type === "daily") return "speed";
+  return type;
 }
 
 export function LeaderboardPage(): JSXElement {
@@ -57,9 +60,7 @@ export function LeaderboardPage(): JSXElement {
       predicate: (query) =>
         query.queryKey.length >= 3 &&
         query.queryKey[1] === "leaderboard" &&
-        ["weekly", "daily", "attack", "race"].includes(
-          query.queryKey[2] as string,
-        ),
+        query.queryKey[2] !== "allTime",
     });
   });
 
@@ -235,7 +236,7 @@ export function LeaderboardPage(): JSXElement {
                   isLbOptOut={getUserData()?.lbOptOut ?? false}
                   isBanned={getUserData()?.banned ?? false}
                   minTimeTyping={
-                    ["attack", "race"].includes(getSelection().type)
+                    !isTyping(getSelection())
                       ? 0
                       : (serverConfigurationQueryData()?.leaderboards
                           .minTimeTyping ?? 0)

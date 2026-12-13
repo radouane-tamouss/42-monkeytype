@@ -47,7 +47,7 @@ export function NextUpdate(props: {
         true,
         true,
       )}`;
-    } else if (props.type === "attack" || props.type === "race") {
+    } else if (!["allTime", "daily", "weekly"].includes(props.type)) {
       return "Best score per player · updates live";
     }
     return "";

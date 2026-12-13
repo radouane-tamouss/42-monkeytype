@@ -5,6 +5,8 @@ import {
 import { queryOptions } from "@tanstack/solid-query";
 import Ape from "../ape";
 import { fetchAttackLeaderboard, fetchAttackRank } from "../ape/attack";
+import { fetchGameBoard } from "../ape/games";
+import { fetchNitroBoard } from "../ape/nitro";
 import { fetchRaceLeaderboard, fetchRaceRank } from "../ape/race";
 import {
   isFiltered,
@@ -26,6 +28,8 @@ const queryKeys = {
       language: options.language,
       difficulty: options.difficulty,
       words: options.words,
+      level: options.level,
+      scope: options.scope,
       friendsOnly: options.friendsOnly,
       ftScope: options.ftScope,
       previous: options.previous,
@@ -53,6 +57,31 @@ export const getLeaderboardQueryOptions = (
           options.page,
           pageSize,
         );
+      }
+
+      if (options.type === "spelling" || options.type === "sprint") {
+        const board = await fetchGameBoard(
+          options.type,
+          options.scope,
+          options.level,
+        );
+        if (board === null) throw new Error("Failed to get game leaderboard");
+        const start = options.page * pageSize;
+        return {
+          count: board.entries.length,
+          entries: board.entries.slice(start, start + pageSize),
+        };
+      }
+
+      if (options.type === "nitro") {
+        // the whole board comes at once, the page shows a slice of it
+        const board = await fetchNitroBoard(options.scope, options.level);
+        if (board === null) throw new Error("Failed to get nitro leaderboard");
+        const start = options.page * pageSize;
+        return {
+          count: board.entries.length,
+          entries: board.entries.slice(start, start + pageSize),
+        };
       }
 
       if (options.type === "race") {
@@ -117,6 +146,20 @@ export const getRankQueryOptions = (options: Selection) =>
     queryFn: async () => {
       if (options.type === "attack") {
         return fetchAttackRank(options.difficulty);
+      }
+      if (options.type === "spelling" || options.type === "sprint") {
+        const board = await fetchGameBoard(
+          options.type,
+          options.scope,
+          options.level,
+        );
+        if (board === null) throw new Error("Failed to get game rank");
+        return board.me;
+      }
+      if (options.type === "nitro") {
+        const board = await fetchNitroBoard(options.scope, options.level);
+        if (board === null) throw new Error("Failed to get nitro rank");
+        return board.me;
       }
       if (options.type === "race") {
         return fetchRaceRank(options.words);

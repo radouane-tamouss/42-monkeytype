@@ -5,7 +5,7 @@ import { defaultTimeModes, Mode } from "@monkeytype/schemas/shared";
 import { Accessor, For, JSXElement, Show } from "solid-js";
 
 import { isAuthenticated } from "../../../auth/state";
-import { Selection } from "../../../states/leaderboard-selection";
+import { isTyping, Selection } from "../../../states/leaderboard-selection";
 import { FaSolidIcon } from "../../../types/font-awesome";
 import { Button } from "../../common/Button";
 
@@ -42,7 +42,11 @@ export function Sidebar(props: {
   };
 
   const selectType = (type: Selection["type"]) => {
-    updateSelection({ type });
+    if (type === "nitro" || type === "spelling" || type === "sprint") {
+      updateSelection({ type, level: props.selection().level ?? "normal" });
+      return;
+    }
+    updateSelection({ type, level: undefined, scope: undefined });
   };
 
   const selectMode = (value: ModeSelect) => {
@@ -58,8 +62,13 @@ export function Sidebar(props: {
   const selectWords = (words: "10" | "25" | "50") => {
     updateSelection({ words });
   };
-  const hasOwnBoard = (): boolean =>
-    ["attack", "race"].includes(props.selection().type);
+  const selectLevel = (level: "easy" | "normal" | "hard") => {
+    updateSelection({ level });
+  };
+  const selectScope = (scope: "daily" | "alltime") => {
+    updateSelection({ scope });
+  };
+  const hasOwnBoard = (): boolean => !isTyping(props.selection());
   const selectPlayers = (players: Players) => {
     updateSelection({
       friendsOnly: players === "friends",
@@ -98,8 +107,18 @@ export function Sidebar(props: {
           },
           { id: "weekly", text: "weekly xp", icon: "fa-calendar-day" },
           { id: "daily", text: "daily", icon: "fa-sun" },
+        ]}
+      />
+      <div class="-mb-2 text-center text-em-sm text-sub">games</div>
+      <Group
+        selected={props.selection().type}
+        onSelect={selectType}
+        items={[
           { id: "attack", text: "attack", icon: "fa-crosshairs" },
           { id: "race", text: "race", icon: "fa-flag-checkered" },
+          { id: "nitro", text: "nitro", icon: "fa-bolt" },
+          { id: "spelling", text: "spelling", icon: "fa-volume-up" },
+          { id: "sprint", text: "c sprint", icon: "fa-code" },
         ]}
       />
       <Show when={isAuthenticated() && !hasOwnBoard()}>
@@ -146,6 +165,29 @@ export function Sidebar(props: {
             { id: "50", text: "50 words", icon: "fa-road" },
           ]}
         />
+      </Show>
+      <Show
+        when={["nitro", "spelling", "sprint"].includes(props.selection().type)}
+      >
+        <Group
+          selected={props.selection().scope}
+          onSelect={selectScope}
+          items={[
+            { id: "daily", text: "today", icon: "fa-sun" },
+            { id: "alltime", text: "all time", icon: "fa-globe-americas" },
+          ]}
+        />
+        <Show when={props.selection().type !== "sprint"}>
+          <Group
+            selected={props.selection().level}
+            onSelect={selectLevel}
+            items={[
+              { id: "easy", text: "easy", icon: "fa-feather" },
+              { id: "normal", text: "normal", icon: "fa-car-side" },
+              { id: "hard", text: "hard", icon: "fa-fire" },
+            ]}
+          />
+        </Show>
       </Show>
       <Show when={props.selection().type === "attack"}>
         <Group
@@ -215,6 +257,17 @@ function normalizeSelection(
       friendsOnly: false,
       previous: false,
       words: draft.words ?? "25",
+    };
+  }
+
+  // only the games with their own boards carry a level
+  if (draft.level !== undefined) {
+    return {
+      type: draft.type,
+      friendsOnly: false,
+      previous: false,
+      level: draft.type === "sprint" ? "normal" : draft.level,
+      scope: draft.scope ?? "daily",
     };
   }
 

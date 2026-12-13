@@ -1,3 +1,6 @@
+import type { GameBoardEntry } from "@monkeytype/schemas/games";
+import type { NitroBoardEntry } from "@monkeytype/schemas/nitro";
+
 import {
   LeaderboardEntry,
   XpLeaderboardEntry,
@@ -15,12 +18,14 @@ import { LoadingCircle } from "../../common/LoadingCircle";
 import { Table, TableEntry } from "./Table";
 
 export function UserRank(props: {
-  type: "speed" | "xp" | "attack" | "race";
+  type: "speed" | "xp" | "attack" | "race" | "nitro" | "spelling" | "sprint";
   data?:
     | LeaderboardEntry
     | XpLeaderboardEntry
     | AttackBoardEntry
     | RaceBoardEntry
+    | NitroBoardEntry
+    | GameBoardEntry
     | null;
   minWpm?: number;
   filtered: boolean;

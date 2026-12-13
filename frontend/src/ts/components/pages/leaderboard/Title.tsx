@@ -24,6 +24,21 @@ export function Title(props: {
     if (props.selection.type === "race") {
       return `Race ${props.selection.words} Words Leaderboard`;
     }
+    if (props.selection.type === "nitro") {
+      const when = props.selection.scope === "daily" ? "Today" : "All-time";
+      return `Nitro ${capitalizeFirstLetter(props.selection.level)} ${when} Leaderboard`;
+    }
+    if (
+      props.selection.type === "spelling" ||
+      props.selection.type === "sprint"
+    ) {
+      const when = props.selection.scope === "daily" ? "Today" : "All-time";
+      const name =
+        props.selection.type === "sprint"
+          ? "C Sprint"
+          : `Spelling ${capitalizeFirstLetter(props.selection.level)}`;
+      return `${name} ${when} Leaderboard`;
+    }
     if (props.selection.type === "attack") {
       return `Attack ${capitalizeFirstLetter(props.selection.difficulty)} Leaderboard`;
     }

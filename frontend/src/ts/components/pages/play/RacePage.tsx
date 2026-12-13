@@ -141,6 +141,7 @@ function SoloRace(props: { modes: JSXElement }): JSXElement {
       <RaceTrack
         racers={state()?.cars ?? idleCars}
         racing={phase() === "racing"}
+        chars={engine()?.words.join(" ").length ?? 0}
         lights={phase() === "countdown" ? 4 - (state()?.countdown ?? 3) : 0}
         go={phase() === "racing"}
       />

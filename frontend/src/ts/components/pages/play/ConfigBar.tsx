@@ -6,8 +6,8 @@ import { Button } from "../../common/Button";
 
 /** The play modes' counterpart of the typing test's config bar. */
 export function ConfigBar(props: {
-  game: "race" | "attack" | "nitro";
-  children: JSXElement;
+  game: "race" | "attack" | "nitro" | "spelling" | "sprint";
+  children?: JSXElement;
 }): JSXElement {
   return (
     <div
@@ -37,6 +37,20 @@ export function ConfigBar(props: {
           class={cn("px-2 py-3", { "text-main": props.game === "nitro" })}
           text="nitro"
           fa={{ icon: "fa-bolt", fixedWidth: true }}
+        />
+        <Button
+          variant="text"
+          to="/play/spelling"
+          class={cn("px-2 py-3", { "text-main": props.game === "spelling" })}
+          text="spelling"
+          fa={{ icon: "fa-volume-up", fixedWidth: true }}
+        />
+        <Button
+          variant="text"
+          to="/play/sprint"
+          class={cn("px-2 py-3", { "text-main": props.game === "sprint" })}
+          text="c sprint"
+          fa={{ icon: "fa-code", fixedWidth: true }}
         />
       </nav>
       {props.children}

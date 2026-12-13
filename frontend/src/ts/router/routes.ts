@@ -24,9 +24,11 @@ import { FriendsPage } from "../components/pages/connections/FriendsPage";
 import { LeaderboardPage } from "../components/pages/leaderboard/LeaderboardPage";
 import { LoginPage } from "../components/pages/login/LoginPage";
 import { createRouterPage } from "../components/core/Page";
+import { SprintPage } from "../components/pages/play/SprintPage";
 import { AttackPage } from "../components/pages/play/AttackPage";
 import { NitroPage } from "../components/pages/play/NitroPage";
 import { RacePage } from "../components/pages/play/RacePage";
+import { SpellingPage } from "../components/pages/play/SpellingPage";
 import { PlayPage } from "../components/pages/play/PlayPage";
 import { ProfilePage } from "../components/pages/profile/ProfilePage";
 import { ProfileSearchPage } from "../components/pages/profile/ProfileSearchPage";
@@ -81,6 +83,8 @@ export type PageName =
   | "attack"
   | "race"
   | "nitro"
+  | "spelling"
+  | "sprint"
   | "eventLogViewer";
 
 declare module "@tanstack/solid-router" {
@@ -342,6 +346,22 @@ const nitro = createRoute({
   beforeLoad: ({ context }) => signedInOnly(context.auth),
 });
 
+const spelling = createRoute({
+  getParentRoute: () => userDataRoute,
+  path: "/play/spelling",
+  staticData: { page: "spelling" },
+  component: createRouterPage(SpellingPage),
+  beforeLoad: ({ context }) => signedInOnly(context.auth),
+});
+
+const sprint = createRoute({
+  getParentRoute: () => userDataRoute,
+  path: "/play/sprint",
+  staticData: { page: "sprint" },
+  component: createRouterPage(SprintPage),
+  beforeLoad: ({ context }) => signedInOnly(context.auth),
+});
+
 const settings = createRoute({
   getParentRoute: () => userDataRoute,
   path: "/settings",
@@ -489,6 +509,8 @@ export const routeTree = root.addChildren([
     attack,
     race,
     nitro,
+    spelling,
+    sprint,
     settings,
     login,
     account,

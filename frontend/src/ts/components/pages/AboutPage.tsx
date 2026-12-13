@@ -185,6 +185,24 @@ export function AboutPage(): JSXElement {
             <Button variant="text" text="Nitro" to="/play/nitro" class="p-0" />:
             type to change lane through traffic, with daily and all-time boards
           </li>
+          <li>
+            <Button
+              variant="text"
+              text="Spelling bee"
+              to="/play/spelling"
+              class="p-0"
+            />
+            : type the word you hear, three lives
+          </li>
+          <li>
+            <Button
+              variant="text"
+              text="C sprint"
+              to="/play/sprint"
+              class="p-0"
+            />
+            : type C code for 60 seconds
+          </li>
         </ul>
         <p>
           Want more?{" "}
