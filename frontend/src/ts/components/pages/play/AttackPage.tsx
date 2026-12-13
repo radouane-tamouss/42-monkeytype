@@ -299,6 +299,27 @@ export function AttackPage(): JSXElement {
     publish();
   };
 
+  // like the typing test: leaving before typing anything brings new words
+  let leftUntouched = false;
+
+  const onBlur = (event: FocusEvent): void => {
+    setFocused(false);
+    // a button on the page taking the focus isn't leaving the game
+    leftUntouched =
+      event.relatedTarget === null &&
+      store.phase === "playing" &&
+      store.totalKeypresses === 0;
+  };
+
+  const onFocus = (): void => {
+    setFocused(true);
+    if (!leftUntouched) return;
+    leftUntouched = false;
+    if (store.phase === "playing" && !getLoading()) {
+      void startGame(store.difficulty);
+    }
+  };
+
   const onKeyDown = (event: KeyboardEvent): void => {
     if (store.phase === "over" && isRestartKey(event)) {
       event.preventDefault();
@@ -666,8 +687,8 @@ export function AttackPage(): JSXElement {
         class="sr-only"
         autocomplete="off"
         aria-label="Type approaching words"
-        onFocus={() => setFocused(true)}
-        onBlur={() => setFocused(false)}
+        onFocus={onFocus}
+        onBlur={onBlur}
         onInput={onInput}
         onKeyDown={onKeyDown}
       />
