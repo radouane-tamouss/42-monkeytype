@@ -48,5 +48,8 @@ jobs:
           VERCEL_PROJECT_ID: ${{ vars.VERCEL_PROJECT_ID }}
         run: |
           cp docker/42/vercel.json frontend/dist/vercel.json
+          # Vercel Web Analytics: only Vercel serves this, so it is added here.
+          # Before seo.ts, so every page it copies from index.html has it
+          sed -i 's#</head>#<script defer src="/_vercel/insights/script.js"></script></head>#' frontend/dist/index.html
           node frontend/scripts/seo.ts frontend/dist https://monkeytype-42.vercel.app
           npx --yes vercel@68 deploy frontend/dist --prod --yes --token "$VERCEL_TOKEN"
