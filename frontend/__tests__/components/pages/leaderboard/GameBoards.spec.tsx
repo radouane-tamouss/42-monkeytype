@@ -1,4 +1,10 @@
-import { cleanup, fireEvent, render, screen } from "@solidjs/testing-library";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  within,
+} from "@solidjs/testing-library";
 import { QueryClientProvider } from "@tanstack/solid-query";
 import {
   createMemoryHistory,
@@ -72,6 +78,14 @@ function renderPage(url: string): void {
   ));
 }
 
+async function pick(category: string, game: string): Promise<void> {
+  const tabs = await screen.findByRole("navigation", { name: "categories" });
+  fireEvent.click(
+    within(tabs).getByRole("button", { name: new RegExp(`^${category}`) }),
+  );
+  fireEvent.click(screen.getByRole("button", { name: game }));
+}
+
 describe("games leaderboards", () => {
   afterEach(() => {
     cleanup();
@@ -84,25 +98,29 @@ describe("games leaderboards", () => {
     expect((await screen.findAllByText("student")).length).toBeGreaterThan(0);
     expect((await screen.findAllByText("4210")).length).toBeGreaterThan(0);
 
-    fireEvent.click(screen.getByRole("button", { name: "nitro" }));
+    await pick("racing & action", "nitro");
     expect((await screen.findAllByText("3012 m")).length).toBeGreaterThan(0);
 
-    fireEvent.click(screen.getByRole("button", { name: "c sprint" }));
+    await pick("code", "c sprint");
     expect((await screen.findAllByText("8")).length).toBeGreaterThan(0);
   });
 
   it("can go back and forth between boards of different shapes", async () => {
     renderPage("/leaderboards/games?game=snake");
-    const shows = async (game: string, value: string): Promise<void> => {
-      fireEvent.click(await screen.findByRole("button", { name: game }));
+    const shows = async (
+      category: string,
+      game: string,
+      value: string,
+    ): Promise<void> => {
+      await pick(category, game);
       expect((await screen.findAllByText(value)).length).toBeGreaterThan(0);
     };
 
-    await shows("nitro", "3012 m");
-    await shows("word snake", "4210");
-    await shows("nitro", "3012 m");
-    await shows("spelling", "8");
-    await shows("nitro", "3012 m");
-    await shows("word snake", "4210");
+    await shows("racing & action", "nitro", "3012 m");
+    await shows("racing & action", "word snake", "4210");
+    await shows("racing & action", "nitro", "3012 m");
+    await shows("words", "spelling", "8");
+    await shows("racing & action", "nitro", "3012 m");
+    await shows("racing & action", "word snake", "4210");
   });
 });

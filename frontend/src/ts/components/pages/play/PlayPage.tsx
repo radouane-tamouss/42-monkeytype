@@ -22,6 +22,7 @@ import { Button } from "../../common/Button";
 import { Fa } from "../../common/Fa";
 import { ActionArt } from "./ActionArt";
 import { Car } from "./Car";
+import { CategoryTabs } from "./CategoryTabs";
 import { Ship } from "./Ship";
 
 function attackBestLabel(): string {
@@ -239,14 +240,6 @@ function useKeptScroll(): void {
 
 const categoryKey = "playCategory";
 
-const categoryIcons = {
-  action: "fa-rocket",
-  words: "fa-font",
-  memory: "fa-brain",
-  numbers: "fa-calculator",
-  code: "fa-code",
-} as const;
-
 export function PlayPage(): JSXElement {
   useKeptScroll();
   // kept like the scroll position, so a refresh shows the same games
@@ -266,27 +259,11 @@ export function PlayPage(): JSXElement {
           {listedGames.length} games
         </span>
       </div>
-      <nav
-        class="flex flex-wrap justify-center gap-2 rounded-double bg-sub-alt p-2"
-        aria-label="categories"
-      >
-        <For each={gamesByCategory}>
-          {(category) => (
-            <Button
-              class="flex-auto gap-2 px-3 py-2 whitespace-nowrap"
-              variant={shown()?.id === category.id ? "button" : "text"}
-              active={shown()?.id === category.id}
-              onClick={() => open(category.id)}
-            >
-              <Fa icon={categoryIcons[category.id]} fixedWidth={true} />
-              <span>{category.title}</span>
-              <span class="text-em-sm tabular-nums opacity-70">
-                {category.games.length}
-              </span>
-            </Button>
-          )}
-        </For>
-      </nav>
+      <Show when={shown()}>
+        {(category) => (
+          <CategoryTabs selected={category().id} onSelect={open} />
+        )}
+      </Show>
       <Show when={shown()} keyed>
         {(category) => (
           <section

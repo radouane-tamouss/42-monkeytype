@@ -1,14 +1,11 @@
 import { NitroScope } from "@monkeytype/schemas/nitro";
 import { queryOptions, useQuery } from "@tanstack/solid-query";
 import { useNavigate, useSearch } from "@tanstack/solid-router";
-import { For, JSXElement, Show } from "solid-js";
+import { createSignal, For, JSXElement, Show } from "solid-js";
 
 import { fetchScoreBoard } from "../../../ape/games";
-import {
-  gamesByCategory,
-  listedGames,
-  ListedGame,
-} from "../../../play/game-list";
+import { CategoryId } from "../../../play/arcade-info";
+import { listedGames, ListedGame } from "../../../play/game-list";
 import { queryClient } from "../../../queries";
 import { getLeaderboardQueryOptions } from "../../../queries/leaderboards";
 import {
@@ -17,6 +14,7 @@ import {
 } from "../../../states/leaderboard-selection";
 import { Button } from "../../common/Button";
 import { LoadingCircle } from "../../common/LoadingCircle";
+import { CategoryTabs } from "../play/CategoryTabs";
 import { Table } from "./Table";
 
 /** The games with boards of their own shape, the rest just have a score. */
@@ -90,6 +88,12 @@ export function GameLeaderboardsPage(): JSXElement {
   const scope = (): NitroScope =>
     game().daily ? (search().scope ?? "alltime") : "alltime";
 
+  // the tab being looked through, the shown game's own until another is picked
+  const [browsed, setBrowsed] = createSignal<CategoryId>();
+  const category = (): CategoryId => browsed() ?? game().category;
+  const games = (): ListedGame[] =>
+    listedGames.filter((it) => it.category === category());
+
   const show = (next: {
     game: string;
     level?: string;
@@ -113,25 +117,21 @@ export function GameLeaderboardsPage(): JSXElement {
         />
       </div>
 
-      <nav aria-label="Game" class="grid gap-3">
-        <For each={gamesByCategory}>
-          {(category) => (
-            <div class="flex flex-wrap items-center gap-2">
-              <span class="w-full text-em-sm text-sub">{category.title}</span>
-              <For each={category.games}>
-                {(it) => (
-                  <Button
-                    class="px-3 py-1.5 text-em-sm"
-                    text={it.title}
-                    active={it.id === game().id}
-                    onClick={() => show({ game: it.id, scope: search().scope })}
-                  />
-                )}
-              </For>
-            </div>
-          )}
-        </For>
-      </nav>
+      <div class="grid gap-3">
+        <CategoryTabs selected={category()} onSelect={setBrowsed} />
+        <nav aria-label="Game" class="flex flex-wrap gap-2">
+          <For each={games()}>
+            {(it) => (
+              <Button
+                class="px-3 py-1.5 text-em-sm"
+                text={it.title}
+                active={it.id === game().id}
+                onClick={() => show({ game: it.id, scope: search().scope })}
+              />
+            )}
+          </For>
+        </nav>
+      </div>
 
       <div class="flex flex-wrap items-center justify-between gap-4">
         <h2 class="m-0 text-2xl text-main">{game().title}</h2>
