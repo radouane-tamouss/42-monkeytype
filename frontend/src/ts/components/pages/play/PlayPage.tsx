@@ -1,10 +1,19 @@
-import { ARCADE_IDS } from "@monkeytype/util/arcade";
-import { JSXElement, For } from "solid-js";
+import { ACTION_IDS, ActionId } from "@monkeytype/util/action";
+import { ArcadeId } from "@monkeytype/util/arcade";
+import { JSXElement, For, onCleanup, onMount, Show } from "solid-js";
 
-import { arcadeGames } from "../../../play/arcade-games";
+import { actionGames } from "../../../play/action-info";
+import { ArcadeInfo, arcadeGames } from "../../../play/arcade-games";
 import { getAttackBest } from "../../../play/attack/bests";
+import {
+  gamesByCategory,
+  isNewGame,
+  ListedGame,
+  listedGames,
+} from "../../../play/game-list";
 import { Button } from "../../common/Button";
 import { Fa } from "../../common/Fa";
+import { ActionArt } from "./ActionArt";
 import { Car } from "./Car";
 import { Ship } from "./Ship";
 
@@ -16,226 +25,230 @@ function attackBestLabel(): string {
   return `personal best ${Math.max(...scores)}`;
 }
 
-export function PlayPage(): JSXElement {
+const iconClass = "flex h-20 items-center text-6xl text-main";
+const cardClass =
+  "relative grid h-auto justify-start justify-items-start gap-4 rounded-double p-8 text-left";
+
+type OwnCard = { picture: () => JSXElement; blurb: () => string };
+
+function NewBadge(props: { id: string }): JSXElement {
   return (
-    <div class="content-grid grid content-start gap-8">
-      <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+    <Show when={isNewGame(props.id)}>
+      <span class="absolute top-4 right-4 rounded-full bg-main px-3 py-1 text-em-xs text-bg">
+        new
+      </span>
+    </Show>
+  );
+}
+
+const actionCard = (id: ActionId): OwnCard => ({
+  picture: () => <ActionArt name={actionGames[id].cover} class="size-20" />,
+  blurb: () => actionGames[id].blurb,
+});
+
+/** The games with a page of their own, the rest are arcade games. */
+const ownCards = {
+  slice: actionCard("slice"),
+  zombies: actionCard("zombies"),
+  balloons: actionCard("balloons"),
+  race: {
+    picture: () => (
+      <Car model="sports" moving={false} class="h-20 w-52 text-main" />
+    ),
+    blurb: () => "Out-type three computer drivers to the flag",
+  },
+  attack: {
+    picture: () => <Ship kind="player" class="h-20 w-40 text-main" />,
+    blurb: () =>
+      `Shoot down ships by typing their words · ${attackBestLabel()}`,
+  },
+  nitro: {
+    picture: () => (
+      <Car model="super" moving={false} class="h-20 w-52 text-main" />
+    ),
+    blurb: () => "Type a word to change lane, nitro over cars · daily board",
+  },
+  spelling: {
+    picture: () => (
+      <Fa icon="fa-volume-up" fixedWidth={true} class={iconClass} />
+    ),
+    blurb: () => "Hear a word and type it · three lives",
+  },
+  sprint: {
+    picture: () => <Fa icon="fa-code" fixedWidth={true} class={iconClass} />,
+    blurb: () => "Type C code against the clock · 60 seconds",
+  },
+  chain: {
+    picture: () => <Fa icon="fa-cubes" fixedWidth={true} class={iconClass} />,
+    blurb: () => "Pop colour groups by typing · don't let them pile up",
+  },
+  snake: {
+    picture: () => <Fa icon="fa-route" fixedWidth={true} class={iconClass} />,
+    blurb: () => "Steer by typing · eat before you starve",
+  },
+  tower: {
+    picture: () => (
+      <Fa icon="fa-layer-group" fixedWidth={true} class={iconClass} />
+    ),
+    blurb: () => "Type and time it · stack as high as you can",
+  },
+  sweeper: {
+    picture: () => <Fa icon="fa-bomb" fixedWidth={true} class={iconClass} />,
+    blurb: () => "Open the minefield by typing · level after level",
+  },
+  bomb: {
+    picture: () => (
+      <Fa icon="fa-stopwatch" fixedWidth={true} class={iconClass} />
+    ),
+    blurb: () => "Find a word with these letters · before it blows",
+  },
+  dungeon: {
+    picture: () => <Fa icon="fa-dragon" fixedWidth={true} class={iconClass} />,
+    blurb: () => "Fight monsters by typing · floor after floor",
+  },
+  guess: {
+    picture: () => <Fa icon="fa-th" fixedWidth={true} class={iconClass} />,
+    blurb: () => "Find the hidden word in six tries · keep your streak",
+  },
+  "last-letter": {
+    picture: () => <Fa icon="fa-link" fixedWidth={true} class={iconClass} />,
+    blurb: () => "Chain words end to start · before time runs out",
+  },
+  memory: {
+    picture: () => <Fa icon="fa-brain" fixedWidth={true} class={iconClass} />,
+    blurb: () => "Remember the words, type them back · one more each level",
+  },
+  scramble: {
+    picture: () => <Fa icon="fa-random" fixedWidth={true} class={iconClass} />,
+    blurb: () => "Unjumble the letters · every word buys time",
+  },
+} satisfies Record<string, OwnCard>;
+
+const isOwn = (id: string): id is keyof typeof ownCards =>
+  Object.hasOwn(ownCards, id);
+
+const titleOf = (id: string): string | undefined =>
+  listedGames.find((it) => it.id === id)?.title;
+
+const isActionId = (id: string): id is ActionId =>
+  (ACTION_IDS as readonly string[]).includes(id);
+
+function OwnCardBody(props: { id: keyof typeof ownCards }): JSXElement {
+  const card = (): OwnCard => ownCards[props.id];
+  return (
+    <>
+      <NewBadge id={props.id} />
+      {card().picture()}
+      <span class="text-3xl">
+        {props.id === "spelling" ? "spelling bee" : titleOf(props.id)}
+      </span>
+      <span class="text-em-sm opacity-70">{card().blurb()}</span>
+    </>
+  );
+}
+
+function OwnGameCard(props: { id: keyof typeof ownCards }): JSXElement {
+  // a card is for one game only, so this never changes
+  // oxlint-disable-next-line solid/reactivity
+  const id = props.id;
+  return (
+    <Show
+      when={isActionId(id) ? id : undefined}
+      keyed
+      fallback={
         <Button
-          to="/play/race"
-          class="grid h-auto justify-start justify-items-start gap-4 rounded-double p-8 text-left"
+          to={`/play/${id as Exclude<typeof id, ActionId>}`}
+          class={cardClass}
         >
-          <Car model="sports" moving={false} class="h-20 w-52 text-main" />
-          <span class="text-3xl">race</span>
-          <span class="text-em-sm opacity-70">
-            Out-type three computer drivers to the flag
-          </span>
+          <OwnCardBody id={id} />
         </Button>
-        <Button
-          to="/play/attack"
-          class="grid h-auto justify-start justify-items-start gap-4 rounded-double p-8 text-left"
-        >
-          <Ship kind="player" class="h-20 w-40 text-main" />
-          <span class="text-3xl">attack</span>
-          <span class="text-em-sm opacity-70">
-            Shoot down ships by typing their words · {attackBestLabel()}
-          </span>
+      }
+    >
+      {(game) => (
+        <Button to="/play/action/$game" params={{ game }} class={cardClass}>
+          <OwnCardBody id={game} />
         </Button>
-        <Button
-          to="/play/nitro"
-          class="grid h-auto justify-start justify-items-start gap-4 rounded-double p-8 text-left"
-        >
-          <Car model="super" moving={false} class="h-20 w-52 text-main" />
-          <span class="text-3xl">nitro</span>
-          <span class="text-em-sm opacity-70">
-            Type a word to change lane, nitro over cars · daily board
-          </span>
-        </Button>
-        <Button
-          to="/play/spelling"
-          class="grid h-auto justify-start justify-items-start gap-4 rounded-double p-8 text-left"
-        >
-          <Fa
-            icon="fa-volume-up"
-            fixedWidth={true}
-            class="flex h-20 items-center text-6xl text-main"
-          />
-          <span class="text-3xl">spelling bee</span>
-          <span class="text-em-sm opacity-70">
-            Hear a word and type it · three lives
-          </span>
-        </Button>
-        <Button
-          to="/play/sprint"
-          class="grid h-auto justify-start justify-items-start gap-4 rounded-double p-8 text-left"
-        >
-          <Fa
-            icon="fa-code"
-            fixedWidth={true}
-            class="flex h-20 items-center text-6xl text-main"
-          />
-          <span class="text-3xl">c sprint</span>
-          <span class="text-em-sm opacity-70">
-            Type C code against the clock · 60 seconds
-          </span>
-        </Button>
-        <Button
-          to="/play/chain"
-          class="grid h-auto justify-start justify-items-start gap-4 rounded-double p-8 text-left"
-        >
-          <Fa
-            icon="fa-cubes"
-            fixedWidth={true}
-            class="flex h-20 items-center text-6xl text-main"
-          />
-          <span class="text-3xl">chain pop</span>
-          <span class="text-em-sm opacity-70">
-            Pop colour groups by typing · don&apos;t let them pile up
-          </span>
-        </Button>
-        <Button
-          to="/play/snake"
-          class="grid h-auto justify-start justify-items-start gap-4 rounded-double p-8 text-left"
-        >
-          <Fa
-            icon="fa-route"
-            fixedWidth={true}
-            class="flex h-20 items-center text-6xl text-main"
-          />
-          <span class="text-3xl">word snake</span>
-          <span class="text-em-sm opacity-70">
-            Steer by typing · eat before you starve
-          </span>
-        </Button>
-        <Button
-          to="/play/tower"
-          class="grid h-auto justify-start justify-items-start gap-4 rounded-double p-8 text-left"
-        >
-          <Fa
-            icon="fa-layer-group"
-            fixedWidth={true}
-            class="flex h-20 items-center text-6xl text-main"
-          />
-          <span class="text-3xl">word tower</span>
-          <span class="text-em-sm opacity-70">
-            Type and time it · stack as high as you can
-          </span>
-        </Button>
-        <Button
-          to="/play/sweeper"
-          class="grid h-auto justify-start justify-items-start gap-4 rounded-double p-8 text-left"
-        >
-          <Fa
-            icon="fa-bomb"
-            fixedWidth={true}
-            class="flex h-20 items-center text-6xl text-main"
-          />
-          <span class="text-3xl">word sweeper</span>
-          <span class="text-em-sm opacity-70">
-            Open the minefield by typing · level after level
-          </span>
-        </Button>
-        <Button
-          to="/play/bomb"
-          class="grid h-auto justify-start justify-items-start gap-4 rounded-double p-8 text-left"
-        >
-          <Fa
-            icon="fa-stopwatch"
-            fixedWidth={true}
-            class="flex h-20 items-center text-6xl text-main"
-          />
-          <span class="text-3xl">word bomb</span>
-          <span class="text-em-sm opacity-70">
-            Find a word with these letters · before it blows
-          </span>
-        </Button>
-        <Button
-          to="/play/dungeon"
-          class="grid h-auto justify-start justify-items-start gap-4 rounded-double p-8 text-left"
-        >
-          <Fa
-            icon="fa-dragon"
-            fixedWidth={true}
-            class="flex h-20 items-center text-6xl text-main"
-          />
-          <span class="text-3xl">word dungeon</span>
-          <span class="text-em-sm opacity-70">
-            Fight monsters by typing · floor after floor
-          </span>
-        </Button>
-        <Button
-          to="/play/guess"
-          class="grid h-auto justify-start justify-items-start gap-4 rounded-double p-8 text-left"
-        >
-          <Fa
-            icon="fa-th"
-            fixedWidth={true}
-            class="flex h-20 items-center text-6xl text-main"
-          />
-          <span class="text-3xl">word guess</span>
-          <span class="text-em-sm opacity-70">
-            Find the hidden word in six tries · keep your streak
-          </span>
-        </Button>
-        <Button
-          to="/play/last-letter"
-          class="grid h-auto justify-start justify-items-start gap-4 rounded-double p-8 text-left"
-        >
-          <Fa
-            icon="fa-link"
-            fixedWidth={true}
-            class="flex h-20 items-center text-6xl text-main"
-          />
-          <span class="text-3xl">last letter</span>
-          <span class="text-em-sm opacity-70">
-            Chain words end to start · before time runs out
-          </span>
-        </Button>
-        <Button
-          to="/play/memory"
-          class="grid h-auto justify-start justify-items-start gap-4 rounded-double p-8 text-left"
-        >
-          <Fa
-            icon="fa-brain"
-            fixedWidth={true}
-            class="flex h-20 items-center text-6xl text-main"
-          />
-          <span class="text-3xl">word memory</span>
-          <span class="text-em-sm opacity-70">
-            Remember the words, type them back · one more each level
-          </span>
-        </Button>
-        <Button
-          to="/play/scramble"
-          class="grid h-auto justify-start justify-items-start gap-4 rounded-double p-8 text-left"
-        >
-          <Fa
-            icon="fa-random"
-            fixedWidth={true}
-            class="flex h-20 items-center text-6xl text-main"
-          />
-          <span class="text-3xl">word scramble</span>
-          <span class="text-em-sm opacity-70">
-            Unjumble the letters · every word buys time
-          </span>
-        </Button>
-        <For each={ARCADE_IDS}>
-          {(id) => (
-            <Button
-              to="/play/arcade/$game"
-              params={{ game: id }}
-              class="grid h-auto justify-start justify-items-start gap-4 rounded-double p-8 text-left"
-            >
-              <Fa
-                icon={arcadeGames[id].icon}
-                fixedWidth={true}
-                class="flex h-20 items-center text-6xl text-main"
-              />
-              <span class="text-3xl">{arcadeGames[id].title}</span>
-              <span class="text-em-sm opacity-70">{arcadeGames[id].blurb}</span>
-            </Button>
-          )}
-        </For>
-      </div>
+      )}
+    </Show>
+  );
+}
+
+function ArcadeCard(props: { id: ArcadeId }): JSXElement {
+  const info = (): ArcadeInfo => arcadeGames[props.id];
+  return (
+    <Button
+      to="/play/arcade/$game"
+      params={{ game: props.id }}
+      class={cardClass}
+    >
+      <NewBadge id={props.id} />
+      <Fa icon={info().icon} fixedWidth={true} class={iconClass} />
+      <span class="text-3xl">{info().title}</span>
+      <span class="text-em-sm opacity-70">{info().blurb}</span>
+    </Button>
+  );
+}
+
+function GameCard(props: { game: ListedGame }): JSXElement {
+  const own = (): keyof typeof ownCards | undefined =>
+    isOwn(props.game.id) ? props.game.id : undefined;
+  return (
+    <Show
+      when={own()}
+      keyed
+      fallback={<ArcadeCard id={props.game.id as ArcadeId} />}
+    >
+      {(id) => <OwnGameCard id={id} />}
+    </Show>
+  );
+}
+
+const scrollKey = "playScroll";
+
+/**
+ * Keeps the place in the long list, through a refresh or a visit to a game. The
+ * page is only built once the user is loaded, too late for the browser to do it.
+ */
+function useKeptScroll(): void {
+  let frame = 0;
+  const save = (): void => {
+    // leaving scrolls to the top while this page is still fading out
+    if (window.location.pathname !== "/play") return;
+    sessionStorage.setItem(scrollKey, String(window.scrollY));
+  };
+  onMount(() => {
+    const top = Number(sessionStorage.getItem(scrollKey));
+    frame = requestAnimationFrame(() => {
+      // instant, or the smooth scrolling of the page would be saved halfway
+      if (top > 0) window.scrollTo({ top, behavior: "instant" });
+      window.addEventListener("scroll", save, { passive: true });
+    });
+  });
+  onCleanup(() => {
+    cancelAnimationFrame(frame);
+    window.removeEventListener("scroll", save);
+  });
+}
+
+export function PlayPage(): JSXElement {
+  useKeptScroll();
+
+  return (
+    <div class="content-grid grid content-start gap-12">
+      <For each={gamesByCategory}>
+        {(category) => (
+          <Show when={category.games.length > 0}>
+            <section class="grid gap-4" aria-label={category.title}>
+              <h2 class="m-0 text-2xl text-main">{category.title}</h2>
+              <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+                <For each={category.games}>
+                  {(game) => <GameCard game={game} />}
+                </For>
+              </div>
+            </section>
+          </Show>
+        )}
+      </For>
     </div>
   );
 }

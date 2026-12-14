@@ -53,6 +53,24 @@ export const seoPages: SeoPage[] = [
       "Type a block's word to pop every block of the same colour before the rows reach the top. Free and addictive.",
   },
   {
+    path: "/play/action/slice",
+    title: "Fruit Slicer Typing Game",
+    description:
+      "Slice flying fruit by typing its word and dodge the bombs. A free typing game for 42 students.",
+  },
+  {
+    path: "/play/action/zombies",
+    title: "Zombie Typing Game",
+    description:
+      "Shoot the zombies by typing their words before they reach your castle. A free typing game.",
+  },
+  {
+    path: "/play/action/balloons",
+    title: "Balloon Pop Typing Game",
+    description:
+      "Pop every balloon by typing its word before it floats away. A free typing game.",
+  },
+  {
     path: "/play/snake",
     title: "Typing Snake Game",
     description:

@@ -26,6 +26,7 @@ export function Keytips(): JSXElement {
               "sprint",
               "chain",
               "snake",
+              "action",
               "tower",
               "sweeper",
               "bomb",

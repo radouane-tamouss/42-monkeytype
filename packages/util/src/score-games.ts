@@ -1,3 +1,4 @@
+import { ACTION_IDS } from "./action";
 import { ARCADE_IDS } from "./arcade";
 
 /** Games played in the browser, whose board takes the score it reports. */
@@ -12,6 +13,7 @@ export const SCORE_GAMES: readonly string[] = [
   "last-letter",
   "memory",
   "scramble",
+  ...ACTION_IDS,
   ...ARCADE_IDS,
 ];
 

@@ -90,4 +90,19 @@ describe("games leaderboards", () => {
     fireEvent.click(screen.getByRole("button", { name: "c sprint" }));
     expect((await screen.findAllByText("8")).length).toBeGreaterThan(0);
   });
+
+  it("can go back and forth between boards of different shapes", async () => {
+    renderPage("/leaderboards/games?game=snake");
+    const shows = async (game: string, value: string): Promise<void> => {
+      fireEvent.click(await screen.findByRole("button", { name: game }));
+      expect((await screen.findAllByText(value)).length).toBeGreaterThan(0);
+    };
+
+    await shows("nitro", "3012 m");
+    await shows("word snake", "4210");
+    await shows("nitro", "3012 m");
+    await shows("spelling", "8");
+    await shows("nitro", "3012 m");
+    await shows("word snake", "4210");
+  });
 });

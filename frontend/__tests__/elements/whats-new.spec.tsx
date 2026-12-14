@@ -30,7 +30,7 @@ describe("what's new banner", () => {
 
     const hrefOf = (name: string): string | null =>
       screen.getByRole("link", { name }).getAttribute("href");
-    expect(hrefOf("40+ typing games")).toBe("/play");
+    expect(hrefOf("110+ typing games")).toBe("/play");
     expect(hrefOf("leaderboard")).toBe("/leaderboards/games");
     expect(hrefOf("See what's new")).toBe("/about");
 

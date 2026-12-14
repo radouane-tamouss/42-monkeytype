@@ -5,6 +5,7 @@ import { submitScore } from "../ape/games";
 import { LocalStorageWithSchema } from "../utils/local-storage-with-schema";
 
 export { arcadeGames } from "./arcade-info";
+export type { ArcadeInfo } from "./arcade-info";
 
 const stored = new LocalStorageWithSchema({
   key: "arcadeBest",

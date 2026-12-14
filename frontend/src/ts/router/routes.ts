@@ -36,6 +36,7 @@ import { GuessPage } from "../components/pages/play/GuessPage";
 import { LastLetterPage } from "../components/pages/play/LastLetterPage";
 import { MemoryPage } from "../components/pages/play/MemoryPage";
 import { ScramblePage } from "../components/pages/play/ScramblePage";
+import { ActionPage } from "../components/pages/play/ActionPage";
 import { ArcadePage } from "../components/pages/play/ArcadePage";
 import { GameLeaderboardsPage } from "../components/pages/leaderboard/GameLeaderboardsPage";
 import { AttackPage } from "../components/pages/play/AttackPage";
@@ -101,6 +102,7 @@ export type PageName =
   | "sprint"
   | "chain"
   | "snake"
+  | "action"
   | "tower"
   | "sweeper"
   | "bomb"
@@ -419,6 +421,14 @@ const chain = createRoute({
   component: createRouterPage(ChainPage),
 });
 
+const action = createRoute({
+  getParentRoute: () => userDataRoute,
+  path: "/play/action/$game",
+  staticData: { page: "action" },
+  beforeLoad: ({ context }) => signedInOnly(context.auth),
+  component: createRouterPage(ActionPage),
+});
+
 const snake = createRoute({
   getParentRoute: () => userDataRoute,
   path: "/play/snake",
@@ -664,6 +674,7 @@ export const routeTree = root.addChildren([
     sprint,
     chain,
     snake,
+    action,
     tower,
     sweeper,
     bomb,

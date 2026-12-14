@@ -4,7 +4,11 @@ import { useNavigate, useSearch } from "@tanstack/solid-router";
 import { For, JSXElement, Show } from "solid-js";
 
 import { fetchScoreBoard } from "../../../ape/games";
-import { listedGames, ListedGame } from "../../../play/game-list";
+import {
+  gamesByCategory,
+  listedGames,
+  ListedGame,
+} from "../../../play/game-list";
 import { queryClient } from "../../../queries";
 import { getLeaderboardQueryOptions } from "../../../queries/leaderboards";
 import {
@@ -47,6 +51,12 @@ async function fetchBoard(
   return board.entries;
 }
 
+type Board = {
+  /** which columns the entries fit */
+  type: OwnBoard | "score";
+  entries: Parameters<typeof Table>[0]["entries"];
+};
+
 function boardQuery(
   game: string,
   level: string | undefined,
@@ -54,7 +64,12 @@ function boardQuery(
 ) {
   return queryOptions({
     queryKey: ["gameBoard", game, level, scope],
-    queryFn: async () => fetchBoard(game, level, scope),
+    // the shape travels with the rows: for a moment after switching games the
+    // previous rows are still there, and other columns can't read them
+    queryFn: async (): Promise<Board> => ({
+      type: isOwnBoard(game) ? game : "score",
+      entries: (await fetchBoard(game, level, scope)) as Board["entries"],
+    }),
     staleTime: 0,
   });
 }
@@ -98,15 +113,22 @@ export function GameLeaderboardsPage(): JSXElement {
         />
       </div>
 
-      <nav aria-label="Game" class="flex flex-wrap gap-2">
-        <For each={listedGames}>
-          {(it) => (
-            <Button
-              class="px-3 py-1.5 text-em-sm"
-              text={it.title}
-              active={it.id === game().id}
-              onClick={() => show({ game: it.id, scope: search().scope })}
-            />
+      <nav aria-label="Game" class="grid gap-3">
+        <For each={gamesByCategory}>
+          {(category) => (
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="w-full text-em-sm text-sub">{category.title}</span>
+              <For each={category.games}>
+                {(it) => (
+                  <Button
+                    class="px-3 py-1.5 text-em-sm"
+                    text={it.title}
+                    active={it.id === game().id}
+                    onClick={() => show({ game: it.id, scope: search().scope })}
+                  />
+                )}
+              </For>
+            </div>
           )}
         </For>
       </nav>
@@ -165,14 +187,16 @@ export function GameLeaderboardsPage(): JSXElement {
             </p>
           }
         >
-          <Table
-            type={isOwnBoard(game().id) ? (game().id as OwnBoard) : "score"}
-            entries={
-              (board.data ?? []) as Parameters<typeof Table>[0]["entries"]
-            }
-            filtered={false}
-            scrollToUser={() => false}
-          />
+          <Show when={board.data?.type} keyed>
+            {(type) => (
+              <Table
+                type={type}
+                entries={board.data?.entries ?? []}
+                filtered={false}
+                scrollToUser={() => false}
+              />
+            )}
+          </Show>
         </Show>
       </Show>
     </div>
