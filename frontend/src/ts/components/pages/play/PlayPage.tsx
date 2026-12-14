@@ -19,19 +19,6 @@ function attackBestLabel(): string {
 export function PlayPage(): JSXElement {
   return (
     <div class="content-grid grid content-start gap-8">
-      <div class="flex flex-wrap items-center justify-between gap-4 rounded-double bg-sub-alt p-4">
-        <span class="flex items-center gap-3 text-text">
-          <Fa icon="fa-star" class="text-2xl text-main" />
-          Liked the games? A star on GitHub helps other students find them.
-        </span>
-        <Button
-          variant="button"
-          class="bg-main px-4 py-2 text-bg"
-          text="star on GitHub"
-          fa={{ icon: "fa-github", variant: "brand", fixedWidth: true }}
-          href="https://github.com/radouane-tamouss/42-monkeytype"
-        />
-      </div>
       <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
         <Button
           to="/play/race"
