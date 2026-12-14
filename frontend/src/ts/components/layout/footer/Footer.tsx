@@ -8,6 +8,8 @@ import { isLoadingShown } from "../../core/PageSwitcher";
 import { Keytips } from "./Keytips";
 import { ThemeIndicator } from "./ThemeIndicator";
 
+const REPO = "https://github.com/radouane-tamouss/42-monkeytype";
+
 export function Footer(): JSXElement {
   return (
     <footer
@@ -24,16 +26,23 @@ export function Footer(): JSXElement {
           "opacity-0": isFocusMode(),
         })}
       >
-        <div class="flex flex-col items-start xs:flex-row">
-          <Button
-            variant="text"
-            text="source"
-            fa={{
-              icon: "fa-code",
-              fixedWidth: true,
-            }}
-            href="https://github.com/radouane-tamouss/42-monkeytype"
-          />
+        <div class="flex flex-col items-start gap-2 whitespace-nowrap md:flex-row md:items-center">
+          <div class="flex rounded bg-sub-alt">
+            <Button
+              variant="text"
+              class="px-3 text-main"
+              text="liked it? star on GitHub"
+              fa={{ icon: "fa-star", fixedWidth: true }}
+              href={REPO}
+            />
+            <Button
+              variant="text"
+              class="px-3"
+              text="open an issue"
+              fa={{ icon: "fa-bug", fixedWidth: true }}
+              href={`${REPO}/issues/new`}
+            />
+          </div>
           {/* GPL-3.0: credit the project this is built on */}
           <Button
             variant="text"
