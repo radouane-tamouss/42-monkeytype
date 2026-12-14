@@ -1,4 +1,10 @@
-import { cleanup, render, screen, within } from "@solidjs/testing-library";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  within,
+} from "@solidjs/testing-library";
 import {
   createMemoryHistory,
   createRootRoute,
@@ -21,32 +27,48 @@ vi.hoisted(() => {
 });
 
 describe("play page", () => {
-  afterEach(cleanup);
+  afterEach(() => {
+    cleanup();
+    sessionStorage.clear();
+  });
 
-  it("shows every game under its category", async () => {
+  it("shows the games of the category that is clicked", async () => {
     const router = createRouter({
       routeTree: createRootRoute({ component: PlayPage }),
       history: createMemoryHistory({ initialEntries: ["/"] }),
     });
     render(() => <RouterProvider router={router} />);
 
-    const links = async (category: string): Promise<(string | null)[]> =>
-      within(await screen.findByRole("region", { name: category }))
+    const category = async (title: string): Promise<HTMLElement> =>
+      await screen.findByRole("button", { name: new RegExp(`^${title}`) });
+    expect(await category("words")).toBeInTheDocument();
+    expect(
+      screen.getByRole("region", { name: "racing & action" }),
+    ).toBeInTheDocument();
+
+    let fresh = 0;
+    const links = async (title: string): Promise<(string | null)[]> => {
+      fireEvent.click(await category(title));
+      fresh += screen.queryAllByText("new").length;
+      return within(screen.getByRole("region", { name: title }))
         .getAllByRole("link")
         .map((it) => it.getAttribute("href"));
+    };
 
-    const all = [
-      ...(await links("racing & action")),
-      ...(await links("words")),
-      ...(await links("memory & focus")),
-      ...(await links("numbers")),
-      ...(await links("code")),
-    ];
-    expect(new Set(all).size).toBe(116);
-    expect(await links("racing & action")).toContain("/play/race");
-    expect(await links("racing & action")).toContain("/play/action/slice");
-    expect(await links("code")).toContain("/play/arcade/printf");
-    expect(screen.getAllByText("new")).toHaveLength(71);
+    const action = await links("racing & action");
+    const words = await links("words");
+    const memory = await links("memory & focus");
+    const numbers = await links("numbers");
+    const code = await links("code");
+
+    expect(new Set([action, words, memory, numbers, code].flat()).size).toBe(
+      116,
+    );
+    expect(action).toContain("/play/race");
+    expect(action).toContain("/play/action/slice");
+    expect(code).toContain("/play/arcade/printf");
+    expect(fresh).toBe(71);
+    expect(sessionStorage.getItem("playCategory")).toBe("code");
   });
 
   it("goes back to where it was left", async () => {
@@ -66,7 +88,6 @@ describe("play page", () => {
         behavior: "instant",
       }),
     );
-    sessionStorage.clear();
     scrollTo.mockRestore();
   });
 });

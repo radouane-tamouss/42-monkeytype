@@ -1,6 +1,13 @@
 import { ACTION_IDS, ActionId } from "@monkeytype/util/action";
 import { ArcadeId } from "@monkeytype/util/arcade";
-import { JSXElement, For, onCleanup, onMount, Show } from "solid-js";
+import {
+  JSXElement,
+  For,
+  createSignal,
+  onCleanup,
+  onMount,
+  Show,
+} from "solid-js";
 
 import { actionGames } from "../../../play/action-info";
 import { ArcadeInfo, arcadeGames } from "../../../play/arcade-games";
@@ -25,9 +32,9 @@ function attackBestLabel(): string {
   return `personal best ${Math.max(...scores)}`;
 }
 
-const iconClass = "flex h-20 items-center text-6xl text-main";
+const iconClass = "flex h-14 items-center text-5xl text-main";
 const cardClass =
-  "relative grid h-auto justify-start justify-items-start gap-4 rounded-double p-8 text-left";
+  "relative grid h-auto justify-start justify-items-start gap-3 rounded-double p-6 text-left";
 
 type OwnCard = { picture: () => JSXElement; blurb: () => string };
 
@@ -42,7 +49,7 @@ function NewBadge(props: { id: string }): JSXElement {
 }
 
 const actionCard = (id: ActionId): OwnCard => ({
-  picture: () => <ActionArt name={actionGames[id].cover} class="size-20" />,
+  picture: () => <ActionArt name={actionGames[id].cover} class="size-14" />,
   blurb: () => actionGames[id].blurb,
 });
 
@@ -53,18 +60,18 @@ const ownCards = {
   balloons: actionCard("balloons"),
   race: {
     picture: () => (
-      <Car model="sports" moving={false} class="h-20 w-52 text-main" />
+      <Car model="sports" moving={false} class="h-14 w-36 text-main" />
     ),
     blurb: () => "Out-type three computer drivers to the flag",
   },
   attack: {
-    picture: () => <Ship kind="player" class="h-20 w-40 text-main" />,
+    picture: () => <Ship kind="player" class="h-14 w-28 text-main" />,
     blurb: () =>
       `Shoot down ships by typing their words · ${attackBestLabel()}`,
   },
   nitro: {
     picture: () => (
-      <Car model="super" moving={false} class="h-20 w-52 text-main" />
+      <Car model="super" moving={false} class="h-14 w-36 text-main" />
     ),
     blurb: () => "Type a word to change lane, nitro over cars · daily board",
   },
@@ -139,7 +146,7 @@ function OwnCardBody(props: { id: keyof typeof ownCards }): JSXElement {
     <>
       <NewBadge id={props.id} />
       {card().picture()}
-      <span class="text-3xl">
+      <span class="text-2xl">
         {props.id === "spelling" ? "spelling bee" : titleOf(props.id)}
       </span>
       <span class="text-em-sm opacity-70">{card().blurb()}</span>
@@ -183,7 +190,7 @@ function ArcadeCard(props: { id: ArcadeId }): JSXElement {
     >
       <NewBadge id={props.id} />
       <Fa icon={info().icon} fixedWidth={true} class={iconClass} />
-      <span class="text-3xl">{info().title}</span>
+      <span class="text-2xl">{info().title}</span>
       <span class="text-em-sm opacity-70">{info().blurb}</span>
     </Button>
   );
@@ -230,25 +237,68 @@ function useKeptScroll(): void {
   });
 }
 
+const categoryKey = "playCategory";
+
+const categoryIcons = {
+  action: "fa-rocket",
+  words: "fa-font",
+  memory: "fa-brain",
+  numbers: "fa-calculator",
+  code: "fa-code",
+} as const;
+
 export function PlayPage(): JSXElement {
   useKeptScroll();
+  // kept like the scroll position, so a refresh shows the same games
+  const [openId, setOpenId] = createSignal(sessionStorage.getItem(categoryKey));
+  const open = (id: string): void => {
+    setOpenId(id);
+    sessionStorage.setItem(categoryKey, id);
+  };
+  const shown = () =>
+    gamesByCategory.find((it) => it.id === openId()) ?? gamesByCategory[0];
 
   return (
-    <div class="content-grid grid content-start gap-12">
-      <For each={gamesByCategory}>
+    <div class="content-grid grid content-start gap-6">
+      <div class="flex items-baseline justify-between gap-4">
+        <h1 class="m-0 text-3xl text-text">play</h1>
+        <span class="text-em-sm text-sub tabular-nums">
+          {listedGames.length} games
+        </span>
+      </div>
+      <nav
+        class="flex flex-wrap justify-center gap-2 rounded-double bg-sub-alt p-2"
+        aria-label="categories"
+      >
+        <For each={gamesByCategory}>
+          {(category) => (
+            <Button
+              class="flex-auto gap-2 px-3 py-2 whitespace-nowrap"
+              variant={shown()?.id === category.id ? "button" : "text"}
+              active={shown()?.id === category.id}
+              onClick={() => open(category.id)}
+            >
+              <Fa icon={categoryIcons[category.id]} fixedWidth={true} />
+              <span>{category.title}</span>
+              <span class="text-em-sm tabular-nums opacity-70">
+                {category.games.length}
+              </span>
+            </Button>
+          )}
+        </For>
+      </nav>
+      <Show when={shown()} keyed>
         {(category) => (
-          <Show when={category.games.length > 0}>
-            <section class="grid gap-4" aria-label={category.title}>
-              <h2 class="m-0 text-2xl text-main">{category.title}</h2>
-              <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-                <For each={category.games}>
-                  {(game) => <GameCard game={game} />}
-                </For>
-              </div>
-            </section>
-          </Show>
+          <section
+            class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3"
+            aria-label={category.title}
+          >
+            <For each={category.games}>
+              {(game) => <GameCard game={game} />}
+            </For>
+          </section>
         )}
-      </For>
+      </Show>
     </div>
   );
 }
